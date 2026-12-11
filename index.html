@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo & Video Editor</title>
+  <title>Photo & Video Editor Pro</title>
   <style>
     :root {
       --bg: #111318;
@@ -21,7 +21,7 @@
       padding: 16px;
       line-height: 1.4;
     }
-    .wrap { max-width: 1100px; margin: 0 auto; }
+    .wrap { max-width: 1160px; margin: 0 auto; }
     h1 { font-size: 20px; margin-bottom: 12px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
@@ -33,7 +33,7 @@
       cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); border-color: var(--accent); }
-    .panel { display: none; gap: 16px; flex-wrap: wrap; }
+    .panel { display: none; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
     .panel.active { display: flex; }
     .stage {
       flex: 1 1 560px;
@@ -41,16 +41,16 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
-      min-height: 320px;
+      min-height: 340px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       overflow: hidden;
     }
-    canvas, video { max-width: 100%; max-height: 460px; display: block; }
+    canvas, video { max-width: 100%; max-height: 480px; display: block; }
     .controls {
-      flex: 0 0 320px;
+      flex: 0 0 350px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -58,9 +58,12 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: 82vh;
+      overflow-y: auto;
     }
-    .group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 13px; color: var(--muted); }
+    .group { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .group:first-child { border-top: none; padding-top: 0; }
+    label { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
     input[type="range"], input[type="text"], input[type="number"], select {
       width: 100%;
       padding: 6px 8px;
@@ -69,9 +72,9 @@
       border: 1px solid var(--border);
       border-radius: 5px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     button {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border: 1px solid var(--border);
       background: #252b36;
       color: var(--text);
@@ -79,15 +82,18 @@
       cursor: pointer;
       font-size: 13px;
     }
+    button:hover { background: #2f3746; }
     button.primary { background: var(--accent); border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .crop-box {
       position: absolute;
       border: 2px dashed #22c55e;
-      background: rgba(34, 197, 94, 0.12);
+      background: rgba(34, 197, 94, 0.14);
       cursor: move;
       display: none;
     }
-    .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+    .sticker-bar button { padding: 5px 8px; font-size: 16px; }
+    .status { font-size: 12px; color: var(--muted); min-height: 18px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -113,41 +119,69 @@
       </div>
 
       <div class="group">
-        <label>Xoay / Lật</label>
+        <label>Xoay / Lật / Hoàn tác</label>
         <div class="row">
-          <button id="rotLeft">Xoay -90°</button>
-          <button id="rotRight">Xoay +90°</button>
+          <button id="rotLeft">-90°</button>
+          <button id="rotRight">+90°</button>
           <button id="flipH">Lật ngang</button>
           <button id="flipV">Lật dọc</button>
+          <button id="undoPhoto">Hoàn tác</button>
         </div>
       </div>
 
       <div class="group">
         <label>Cắt ảnh (kéo khung xanh trên ảnh)</label>
         <div class="row">
-          <button id="toggleCrop">Bật/Tắt khung cắt</button>
+          <button id="toggleCrop">Khung cắt</button>
           <button id="applyCrop">Áp dụng cắt</button>
         </div>
       </div>
 
       <div class="group">
-        <label>Độ sáng: <span id="brightVal">100</span>%</label>
+        <label><span>Độ sáng</span><span id="brightVal">100%</span></label>
         <input type="range" id="brightness" min="0" max="200" value="100" />
 
-        <label>Tương phản: <span id="contrastVal">100</span>%</label>
+        <label><span>Tương phản</span><span id="contrastVal">100%</span></label>
         <input type="range" id="contrast" min="0" max="200" value="100" />
 
-        <label>Bão hòa: <span id="saturateVal">100</span>%</label>
+        <label><span>Bão hòa</span><span id="saturateVal">100%</span></label>
         <input type="range" id="saturate" min="0" max="200" value="100" />
+
+        <label><span>Làm mờ (Blur)</span><span id="blurVal">0px</span></label>
+        <input type="range" id="blur" min="0" max="15" step="0.5" value="0" />
+
+        <label><span>Xoay sắc độ (Hue)</span><span id="hueVal">0°</span></label>
+        <input type="range" id="hue" min="0" max="360" value="0" />
       </div>
 
       <div class="group">
-        <label>Chèn chữ</label>
+        <label>Viền ảnh</label>
+        <div class="row">
+          <input type="number" id="borderWidth" value="0" min="0" max="100" style="width:76px" title="Độ dày viền (px)" />
+          <input type="color" id="borderColor" value="#ffffff" style="width:46px;height:32px;padding:2px" />
+          <span style="font-size:12px;color:var(--muted)">Độ dày (px)</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Chèn chữ (kéo chữ trực tiếp trên ảnh)</label>
         <input type="text" id="textInput" placeholder="Nhập nội dung chữ..." />
         <div class="row">
-          <input type="number" id="textSize" value="28" min="10" max="150" style="width:80px" />
-          <input type="color" id="textColor" value="#ffffff" style="width:50px;height:32px;padding:2px" />
-          <button id="addTextBtn">Thêm chữ</button>
+          <input type="number" id="textSize" value="32" min="12" max="180" style="width:72px" />
+          <input type="color" id="textColor" value="#ffffff" style="width:42px;height:32px;padding:2px" />
+          <label style="gap:4px;font-size:12px"><input type="checkbox" id="textBg" checked /> Nền</label>
+          <button id="addTextBtn">Thêm</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Nhãn dán (kéo thả được trên ảnh)</label>
+        <div class="row sticker-bar">
+          <button type="button" class="sticker-btn" data-sticker="❤️">❤️</button>
+          <button type="button" class="sticker-btn" data-sticker="🔥">🔥</button>
+          <button type="button" class="sticker-btn" data-sticker="⭐">⭐</button>
+          <button type="button" class="sticker-btn" data-sticker="😂">😂</button>
+          <button type="button" class="sticker-btn" data-sticker="✨">✨</button>
         </div>
       </div>
 
@@ -174,8 +208,29 @@
       <div class="group">
         <label>Cắt đoạn (giây)</label>
         <div class="row">
-          <input type="number" id="startSec" value="0" min="0" step="0.1" placeholder="Bắt đầu" />
-          <input type="number" id="endSec" value="5" min="0.1" step="0.1" placeholder="Kết thúc" />
+          <input type="number" id="startSec" value="0" min="0" step="0.1" style="width:82px" />
+          <button id="markStart" type="button">Lấy mốc đầu</button>
+          <input type="number" id="endSec" value="5" min="0.1" step="0.1" style="width:82px" />
+          <button id="markEnd" type="button">Lấy mốc cuối</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Tốc độ & Xoay & Âm thanh</label>
+        <div class="row">
+          <select id="videoSpeed" style="width:110px">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2.0x</option>
+          </select>
+          <select id="videoRotate" style="width:110px">
+            <option value="0" selected>Xoay 0°</option>
+            <option value="90">Xoay 90°</option>
+            <option value="180">Xoay 180°</option>
+            <option value="270">Xoay 270°</option>
+          </select>
+          <label style="gap:4px;font-size:12px"><input type="checkbox" id="muteVideo" /> Tắt tiếng</label>
         </div>
       </div>
 
@@ -186,12 +241,17 @@
           <option value="eq=brightness=0.1:contrast=1.2:saturation=1.3">Tươi & nét</option>
           <option value="hue=s=0">Trắng đen</option>
           <option value="colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131">Sepia</option>
+          <option value="eq=contrast=1.35:brightness=-0.05:saturation=0.8">Điện ảnh</option>
         </select>
       </div>
 
       <div class="group">
-        <label>Chèn chữ cơ bản</label>
+        <label>Chèn chữ lên video</label>
         <input type="text" id="videoText" placeholder="Chữ hiển thị trên video..." />
+        <select id="videoTextPos">
+          <option value="top">Trên cùng</option>
+          <option value="bottom" selected>Dưới cùng</option>
+        </select>
       </div>
 
       <button id="exportVideo" class="primary">Xuất video (MP4)</button>
@@ -214,7 +274,6 @@
   // --- PHOTO EDITOR ---
   const canvas = document.getElementById('photoCanvas');
   const ctx = canvas.getContext('2d');
-  const photoStage = document.getElementById('photoStage');
   const cropBox = document.getElementById('cropBox');
   const photoStatus = document.getElementById('photoStatus');
 
@@ -222,45 +281,94 @@
   let angle = 0;
   let flipX = 1;
   let flipY = 1;
-  let texts = [];
+  let layers = []; // { type: 'text'|'sticker', content, size, color, hasBg, x, y }
+  let historyStack = [];
   let cropActive = false;
-  let cropRect = { x: 40, y: 40, w: 160, h: 120 };
+  let cropRect = { x: 40, y: 40, w: 180, h: 130 };
 
   const brightEl = document.getElementById('brightness');
   const contrastEl = document.getElementById('contrast');
   const saturateEl = document.getElementById('saturate');
+  const blurEl = document.getElementById('blur');
+  const hueEl = document.getElementById('hue');
+  const borderWidthEl = document.getElementById('borderWidth');
+  const borderColorEl = document.getElementById('borderColor');
+
+  function snapshotState() {
+    if (!baseImg) return;
+    historyStack.push({
+      src: baseImg.src,
+      angle, flipX, flipY,
+      layers: JSON.parse(JSON.stringify(layers)),
+      b: brightEl.value, c: contrastEl.value, s: saturateEl.value,
+      bl: blurEl.value, h: hueEl.value,
+      bw: borderWidthEl.value, bc: borderColorEl.value
+    });
+    if (historyStack.length > 20) historyStack.shift();
+  }
+
+  function restoreState(st) {
+    const img = new Image();
+    img.onload = () => {
+      baseImg = img;
+      angle = st.angle; flipX = st.flipX; flipY = st.flipY;
+      layers = st.layers;
+      brightEl.value = st.b; contrastEl.value = st.c; saturateEl.value = st.s;
+      blurEl.value = st.bl; hueEl.value = st.h;
+      borderWidthEl.value = st.bw; borderColorEl.value = st.bc;
+      renderPhoto();
+    };
+    img.src = st.src;
+  }
 
   function getFilterString() {
-    document.getElementById('brightVal').textContent = brightEl.value;
-    document.getElementById('contrastVal').textContent = contrastEl.value;
-    document.getElementById('saturateVal').textContent = saturateEl.value;
-    return `brightness(${brightEl.value}%) contrast(${contrastEl.value}%) saturate(${saturateEl.value}%)`;
+    document.getElementById('brightVal').textContent = brightEl.value + '%';
+    document.getElementById('contrastVal').textContent = contrastEl.value + '%';
+    document.getElementById('saturateVal').textContent = saturateEl.value + '%';
+    document.getElementById('blurVal').textContent = blurEl.value + 'px';
+    document.getElementById('hueVal').textContent = hueEl.value + '°';
+    return `brightness(${brightEl.value}%) contrast(${contrastEl.value}%) saturate(${saturateEl.value}%) blur(${blurEl.value}px) hue-rotate(${hueEl.value}deg)`;
   }
 
   function renderPhoto() {
     if (!baseImg) return;
     const rad = (angle * Math.PI) / 180;
     const swap = Math.abs(angle % 180) === 90;
-    const w = swap ? baseImg.height : baseImg.width;
-    const h = swap ? baseImg.width : baseImg.height;
+    const imgW = swap ? baseImg.height : baseImg.width;
+    const imgH = swap ? baseImg.width : baseImg.height;
+    const bw = Math.max(0, parseInt(borderWidthEl.value, 10) || 0);
 
-    canvas.width = w;
-    canvas.height = h;
+    canvas.width = imgW + bw * 2;
+    canvas.height = imgH + bw * 2;
+
+    if (bw > 0) {
+      ctx.fillStyle = borderColorEl.value;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
     ctx.save();
     ctx.filter = getFilterString();
-    ctx.translate(w / 2, h / 2);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.rotate(rad);
     ctx.scale(flipX, flipY);
     ctx.drawImage(baseImg, -baseImg.width / 2, -baseImg.height / 2);
     ctx.restore();
 
-    texts.forEach(t => {
+    layers.forEach(item => {
       ctx.save();
-      ctx.font = `bold ${t.size}px sans-serif`;
-      ctx.fillStyle = t.color;
+      ctx.font = `bold ${item.size}px sans-serif`;
       ctx.textBaseline = 'top';
-      ctx.fillText(t.text, t.x, t.y);
+      if (item.type === 'text') {
+        if (item.hasBg) {
+          const metrics = ctx.measureText(item.content);
+          ctx.fillStyle = 'rgba(0,0,0,0.55)';
+          ctx.fillRect(item.x - 6, item.y - 4, metrics.width + 12, item.size + 8);
+        }
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.content, item.x, item.y);
+      } else {
+        ctx.fillText(item.content, item.x, item.y);
+      }
       ctx.restore();
     });
   }
@@ -273,8 +381,9 @@
       const img = new Image();
       img.onload = () => {
         baseImg = img;
-        angle = 0; flipX = 1; flipY = 1; texts = [];
+        angle = 0; flipX = 1; flipY = 1; layers = []; historyStack = [];
         brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
+        blurEl.value = 0; hueEl.value = 0; borderWidthEl.value = 0;
         renderPhoto();
         photoStatus.textContent = `Đã tải: ${img.width}x${img.height}px`;
       };
@@ -283,22 +392,69 @@
     reader.readAsDataURL(file);
   });
 
-  document.getElementById('rotLeft').onclick = () => { angle = (angle - 90 + 360) % 360; renderPhoto(); };
-  document.getElementById('rotRight').onclick = () => { angle = (angle + 90) % 360; renderPhoto(); };
-  document.getElementById('flipH').onclick = () => { flipX *= -1; renderPhoto(); };
-  document.getElementById('flipV').onclick = () => { flipY *= -1; renderPhoto(); };
-  [brightEl, contrastEl, saturateEl].forEach(el => el.addEventListener('input', renderPhoto));
+  document.getElementById('rotLeft').onclick = () => { if (!baseImg) return; snapshotState(); angle = (angle - 90 + 360) % 360; renderPhoto(); };
+  document.getElementById('rotRight').onclick = () => { if (!baseImg) return; snapshotState(); angle = (angle + 90) % 360; renderPhoto(); };
+  document.getElementById('flipH').onclick = () => { if (!baseImg) return; snapshotState(); flipX *= -1; renderPhoto(); };
+  document.getElementById('flipV').onclick = () => { if (!baseImg) return; snapshotState(); flipY *= -1; renderPhoto(); };
+  document.getElementById('undoPhoto').onclick = () => {
+    const prev = historyStack.pop();
+    if (prev) restoreState(prev);
+  };
+
+  [brightEl, contrastEl, saturateEl, blurEl, hueEl, borderWidthEl, borderColorEl].forEach(el => {
+    el.addEventListener('input', renderPhoto);
+  });
 
   document.getElementById('addTextBtn').onclick = () => {
-    const text = document.getElementById('textInput').value.trim();
-    if (!text || !baseImg) return;
-    const size = parseInt(document.getElementById('textSize').value, 10) || 28;
+    const content = document.getElementById('textInput').value.trim();
+    if (!content || !baseImg) return;
+    snapshotState();
+    const size = parseInt(document.getElementById('textSize').value, 10) || 32;
     const color = document.getElementById('textColor').value;
-    texts.push({ text, size, color, x: 30, y: 30 + texts.length * (size + 8) });
+    const hasBg = document.getElementById('textBg').checked;
+    layers.push({ type: 'text', content, size, color, hasBg, x: 30, y: 30 + layers.length * 40 });
     renderPhoto();
   };
 
-  // Kéo khung cắt trên stage
+  document.querySelectorAll('.sticker-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!baseImg) return;
+      snapshotState();
+      layers.push({ type: 'sticker', content: btn.dataset.sticker, size: 54, x: 50 + layers.length * 20, y: 50 });
+      renderPhoto();
+    });
+  });
+
+  // Kéo layer chữ/nhãn trực tiếp trên canvas
+  let activeLayer = null;
+  let layerOffset = { x: 0, y: 0 };
+
+  function toCanvasCoords(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - r.left) * (canvas.width / r.width),
+      y: (clientY - r.top) * (canvas.height / r.height)
+    };
+  }
+
+  canvas.addEventListener('mousedown', e => {
+    if (!baseImg || cropActive) return;
+    const pt = toCanvasCoords(e.clientX, e.clientY);
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const l = layers[i];
+      ctx.font = `bold ${l.size}px sans-serif`;
+      const w = Math.max(40, ctx.measureText(l.content).width);
+      const h = l.size * 1.2;
+      if (pt.x >= l.x - 8 && pt.x <= l.x + w + 8 && pt.y >= l.y - 6 && pt.y <= l.y + h) {
+        snapshotState();
+        activeLayer = l;
+        layerOffset = { x: pt.x - l.x, y: pt.y - l.y };
+        break;
+      }
+    }
+  });
+
+  // Khung cắt
   function syncCropBox() {
     cropBox.style.left = cropRect.x + 'px';
     cropBox.style.top = cropRect.y + 'px';
@@ -313,18 +469,31 @@
     syncCropBox();
   };
 
-  let dragging = false, dragStart = { x: 0, y: 0 };
+  let draggingCrop = false, cropStart = { x: 0, y: 0 };
   cropBox.addEventListener('mousedown', e => {
-    dragging = true;
-    dragStart = { x: e.clientX - cropRect.x, y: e.clientY - cropRect.y };
+    draggingCrop = true;
+    cropStart = { x: e.clientX - cropRect.x, y: e.clientY - cropRect.y };
   });
+
   window.addEventListener('mousemove', e => {
-    if (!dragging) return;
-    cropRect.x = Math.max(0, e.clientX - dragStart.x);
-    cropRect.y = Math.max(0, e.clientY - dragStart.y);
-    syncCropBox();
+    if (activeLayer) {
+      const pt = toCanvasCoords(e.clientX, e.clientY);
+      activeLayer.x = pt.x - layerOffset.x;
+      activeLayer.y = pt.y - layerOffset.y;
+      renderPhoto();
+      return;
+    }
+    if (draggingCrop) {
+      cropRect.x = Math.max(0, e.clientX - cropStart.x);
+      cropRect.y = Math.max(0, e.clientY - cropStart.y);
+      syncCropBox();
+    }
   });
-  window.addEventListener('mouseup', () => { dragging = false; });
+
+  window.addEventListener('mouseup', () => {
+    activeLayer = null;
+    draggingCrop = false;
+  });
 
   document.getElementById('applyCrop').onclick = () => {
     if (!baseImg || !cropActive) return;
@@ -339,6 +508,7 @@
     const sh = Math.min(canvas.height - sy, sRect.height * scaleY);
     if (sw <= 5 || sh <= 5) return;
 
+    snapshotState();
     const temp = document.createElement('canvas');
     temp.width = sw;
     temp.height = sh;
@@ -347,8 +517,9 @@
     const croppedImg = new Image();
     croppedImg.onload = () => {
       baseImg = croppedImg;
-      angle = 0; flipX = 1; flipY = 1; texts = [];
+      angle = 0; flipX = 1; flipY = 1; layers = [];
       brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
+      blurEl.value = 0; hueEl.value = 0; borderWidthEl.value = 0;
       cropActive = false;
       cropBox.style.display = 'none';
       renderPhoto();
@@ -358,11 +529,11 @@
   };
 
   document.getElementById('resetPhoto').onclick = () => {
-    if (!baseImg) return;
-    angle = 0; flipX = 1; flipY = 1; texts = [];
-    brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
-    cropActive = false; cropBox.style.display = 'none';
-    renderPhoto();
+    const first = historyStack[0];
+    if (first) {
+      historyStack = [];
+      restoreState(first);
+    }
   };
 
   document.getElementById('exportPhoto').onclick = () => {
@@ -379,9 +550,12 @@
   import { fetchFile, toBlobURL } from 'https://esm.sh/@ffmpeg/util@0.12.1';
 
   const videoInput = document.getElementById('videoInput');
-  const videoPreview = document.getElementById('videoPreview');
+  const videoPrevieew = document.getElementById('videoPreview');
   const videoStatus = document.getElementById('videoStatus');
   const exportVideoBtn = document.getElementById('exportVideo');
+  const startSecEl = document.getElementById('startSec');
+  const endSecEl = document.getElementById('endSec');
+  const speedEl = document.getElementById('videoSpeed');
 
   let selectedFile = null;
   let ffmpeg = null;
@@ -392,6 +566,23 @@
     videoPreview.src = URL.createObjectURL(selectedFile);
     videoStatus.textContent = `Đã chọn: ${selectedFile.name}`;
   });
+
+  videoPreview.addEventListener('loadedmetadata', () => {
+    if (isFinite(videoPreview.duration) && videoPreview.duration > 0) {
+      endSecEl.value = videoPreview.duration.toFixed(1);
+    }
+  });
+
+  speedEl.addEventListener('change', () => {
+    videoPreview.playbackRate = parseFloat(speedEl.value) || 1;
+  });
+
+  document.getElementById('markStart').onclick = () => {
+    startSecEl.value = videoPreview.currentTime.toFixed(1);
+  };
+  document.getElementById('markEnd').onclick = () => {
+    endSecEl.value = Math.max(0.1, videoPreview.currentTime).toFixed(1);
+  };
 
   async function ensureFFmpeg() {
     if (ffmpeg) return ffmpeg;
@@ -411,10 +602,14 @@
       videoStatus.textContent = 'Vui lòng chọn video trước.';
       return;
     }
-    const start = parseFloat(document.getElementById('startSec').value) || 0;
-    const end = parseFloat(document.getElementById('endSec').value) || 0;
+    const start = parseFloat(startSecEl.value) || 0;
+    const end = parseFloat(endSecEl.value) || 0;
+    const speed = parseFloat(speedEl.value) || 1;
+    const rotate = parseInt(document.getElementById('videoRotate').value, 10) || 0;
+    const mute = document.getElementById('muteVideo').checked;
     const filterChoice = document.getElementById('videoFilter').value;
     const overlayText = document.getElementById('videoText').value.trim();
+    const textPos = document.getElementById('videoTextPos').value;
 
     if (end <= start) {
       videoStatus.textContent = 'Thời gian kết thúc phải lớn hơn bắt đầu.';
@@ -429,19 +624,33 @@
       await ff.writeFile('input.mp4', await fetchFile(selectedFile));
 
       const vfList = [];
+      if (rotate === 90) vfList.push('transpose=1');
+      if (rotate === 180) vfList.push('transpose=1,transpose=1');
+      if (rotate === 270) vfList.push('transpose=2');
+      if (speed !== 1) vfList.push(`setpts=${(1 / speed).toFixed(4)}*PTS`);
       if (filterChoice !== 'none') vfList.push(filterChoice);
       if (overlayText) {
         const safeText = overlayText.replace(/:/g, '\\:').replace(/'/g, "\\'");
-        vfList.push(`drawbox=x=10:y=10:w=iw-20:h=44:color=black@0.45:t=fill,drawtext=text='${safeText}':x=20:y=20:fontsize=24:fontcolor=white`);
+        const yExpr = textPos === 'top' ? '20' : 'h-th-24';
+        vfList.push(`drawtext=text='${safeText}':x=(w-tw)/2:y=${yExpr}:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=6`);
       }
 
       const args = ['-ss', String(start), '-to', String(end), '-i', 'input.mp4'];
-      if (vfList.length > 0) {
-        args.push('-vf', vfList.join(','));
-      }
-      args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', 'output.mp4');
+      if (vfList.length > 0) args.push('-vf', vfList.join(','));
+      args.push('-c:v', 'libx264', '-preset', 'ultrafast');
 
+      if (mute) {
+        args.push('-an');
+      } else if (speed !== 1) {
+        const tempo = speed === 0.5 ? 'atempo=0.5' : speed === 1.5 ? 'atempo=1.5' : 'atempo=2.0';
+        args.push('-af', tempo, '-c:a', 'aac');
+      } else {
+        args.push('-c:a', 'aac');
+      }
+
+      args.push('output.mp4');
       await ff.exec(args);
+
       const data = await ff.readFile('output.mp4');
       const url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
 
@@ -458,5 +667,4 @@
   });
 </script>
 </body>
-  </html>
-  
+</html>
