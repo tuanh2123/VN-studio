@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo & Video Editor</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1b1f27;
+      --border: #2c3240;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.4;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { font-size: 20px; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); }
+    .panel { display: none; gap: 16px; flex-wrap: wrap; }
+    .panel.active { display: flex; }
+    .stage {
+      flex: 1 1 560px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    canvas, video { max-width: 100%; max-height: 460px; display: block; }
+    .controls {
+      flex: 0 0 320px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; color: var(--muted); }
+    input[type="range"], input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: #252b36;
+      color: var(--text);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); }
+    .crop-box {
+      position: absolute;
+      border: 2px dashed #22c55e;
+      background: rgba(34, 197, 94, 0.12);
+      cursor: move;
+      display: none;
+    }
+    .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Photo & Video Editor</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="photo">Sửa ảnh</button>
+    <button class="tab-btn" data-tab="video">Sửa video</button>
+  </div>
+
+  <!-- PHOTO TAB -->
+  <section id="tab-photo" class="panel active">
+    <div class="stage" id="photoStage">
+      <canvas id="photoCanvas"></canvas>
+      <div id="cropBox" class="crop-box"></div>
+    </div>
+
+    <div class="controls">
+      <div class="group">
+        <label>Chọn ảnh</label>
+        <input type="file" id="photoInput" accept="image/*" />
+      </div>
+
+      <div class="group">
+        <label>Xoay / Lật</label>
+        <div class="row">
+          <button id="rotLeft">Xoay -90°</button>
+          <button id="rotRight">Xoay +90°</button>
+          <button id="flipH">Lật ngang</button>
+          <button id="flipV">Lật dọc</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Cắt ảnh (kéo khung xanh trên ảnh)</label>
+        <div class="row">
+          <button id="toggleCrop">Bật/Tắt khung cắt</button>
+          <button id="applyCrop">Áp dụng cắt</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Độ sáng: <span id="brightVal">100</span>%</label>
+        <input type="range" id="brightness" min="0" max="200" value="100" />
+
+        <label>Tương phản: <span id="contrastVal">100</span>%</label>
+        <input type="range" id="contrast" min="0" max="200" value="100" />
+
+        <label>Bão hòa: <span id="saturateVal">100</span>%</label>
+        <input type="range" id="saturate" min="0" max="200" value="100" />
+      </div>
+
+      <div class="group">
+        <label>Chèn chữ</label>
+        <input type="text" id="textInput" placeholder="Nhập nội dung chữ..." />
+        <div class="row">
+          <input type="number" id="textSize" value="28" min="10" max="150" style="width:80px" />
+          <input type="color" id="textColor" value="#ffffff" style="width:50px;height:32px;padding:2px" />
+          <button id="addTextBtn">Thêm chữ</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="resetPhoto">Đặt lại</button>
+        <button id="exportPhoto" class="primary">Tải ảnh về</button>
+      </div>
+      <div class="status" id="photoStatus"></div>
+    </div>
+  </section>
+
+  <!-- VIDEO TAB -->
+  <section id="tab-video" class="panel">
+    <div class="stage">
+      <video id="videoPreview" controls></video>
+    </div>
+
+    <div class="controls">
+      <div class="group">
+        <label>Chọn video</label>
+        <input type="file" id="videoInput" accept="video/*" />
+      </div>
+
+      <div class="group">
+        <label>Cắt đoạn (giây)</label>
+        <div class="row">
+          <input type="number" id="startSec" value="0" min="0" step="0.1" placeholder="Bắt đầu" />
+          <input type="number" id="endSec" value="5" min="0.1" step="0.1" placeholder="Kết thúc" />
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Bộ lọc màu</label>
+        <select id="videoFilter">
+          <option value="none">Không lọc</option>
+          <option value="eq=brightness=0.1:contrast=1.2:saturation=1.3">Tươi & nét</option>
+          <option value="hue=s=0">Trắng đen</option>
+          <option value="colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131">Sepia</option>
+        </select>
+      </div>
+
+      <div class="group">
+        <label>Chèn chữ cơ bản</label>
+        <input type="text" id="videoText" placeholder="Chữ hiển thị trên video..." />
+      </div>
+
+      <button id="exportVideo" class="primary">Xuất video (MP4)</button>
+      <div class="status" id="videoStatus">Chờ chọn video...</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Chuyển tab
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // --- PHOTO EDITOR ---
+  const canvas = document.getElementById('photoCanvas');
+  const ctx = canvas.getContext('2d');
+  const photoStage = document.getElementById('photoStage');
+  const cropBox = document.getElementById('cropBox');
+  const photoStatus = document.getElementById('photoStatus');
+
+  let baseImg = null;
+  let angle = 0;
+  let flipX = 1;
+  let flipY = 1;
+  let texts = [];
+  let cropActive = false;
+  let cropRect = { x: 40, y: 40, w: 160, h: 120 };
+
+  const brightEl = document.getElementById('brightness');
+  const contrastEl = document.getElementById('contrast');
+  const saturateEl = document.getElementById('saturate');
+
+  function getFilterString() {
+    document.getElementById('brightVal').textContent = brightEl.value;
+    document.getElementById('contrastVal').textContent = contrastEl.value;
+    document.getElementById('saturateVal').textContent = saturateEl.value;
+    return `brightness(${brightEl.value}%) contrast(${contrastEl.value}%) saturate(${saturateEl.value}%)`;
+  }
+
+  function renderPhoto() {
+    if (!baseImg) return;
+    const rad = (angle * Math.PI) / 180;
+    const swap = Math.abs(angle % 180) === 90;
+    const w = swap ? baseImg.height : baseImg.width;
+    const h = swap ? baseImg.width : baseImg.height;
+
+    canvas.width = w;
+    canvas.height = h;
+
+    ctx.save();
+    ctx.filter = getFilterString();
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(rad);
+    ctx.scale(flipX, flipY);
+    ctx.drawImage(baseImg, -baseImg.width / 2, -baseImg.height / 2);
+    ctx.restore();
+
+    texts.forEach(t => {
+      ctx.save();
+      ctx.font = `bold ${t.size}px sans-serif`;
+      ctx.fillStyle = t.color;
+      ctx.textBaseline = 'top';
+      ctx.fillText(t.text, t.x, t.y);
+      ctx.restore();
+    });
+  }
+
+  document.getElementById('photoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        baseImg = img;
+        angle = 0; flipX = 1; flipY = 1; texts = [];
+        brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
+        renderPhoto();
+        photoStatus.textContent = `Đã tải: ${img.width}x${img.height}px`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('rotLeft').onclick = () => { angle = (angle - 90 + 360) % 360; renderPhoto(); };
+  document.getElementById('rotRight').onclick = () => { angle = (angle + 90) % 360; renderPhoto(); };
+  document.getElementById('flipH').onclick = () => { flipX *= -1; renderPhoto(); };
+  document.getElementById('flipV').onclick = () => { flipY *= -1; renderPhoto(); };
+  [brightEl, contrastEl, saturateEl].forEach(el => el.addEventListener('input', renderPhoto));
+
+  document.getElementById('addTextBtn').onclick = () => {
+    const text = document.getElementById('textInput').value.trim();
+    if (!text || !baseImg) return;
+    const size = parseInt(document.getElementById('textSize').value, 10) || 28;
+    const color = document.getElementById('textColor').value;
+    texts.push({ text, size, color, x: 30, y: 30 + texts.length * (size + 8) });
+    renderPhoto();
+  };
+
+  // Kéo khung cắt trên stage
+  function syncCropBox() {
+    cropBox.style.left = cropRect.x + 'px';
+    cropBox.style.top = cropRect.y + 'px';
+    cropBox.style.width = cropRect.w + 'px';
+    cropBox.style.height = cropRect.h + 'px';
+  }
+
+  document.getElementById('toggleCrop').onclick = () => {
+    if (!baseImg) return;
+    cropActive = !cropActive;
+    cropBox.style.display = cropActive ? 'block' : 'none';
+    syncCropBox();
+  };
+
+  let dragging = false, dragStart = { x: 0, y: 0 };
+  cropBox.addEventListener('mousedown', e => {
+    dragging = true;
+    dragStart = { x: e.clientX - cropRect.x, y: e.clientY - cropRect.y };
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    cropRect.x = Math.max(0, e.clientX - dragStart.x);
+    cropRect.y = Math.max(0, e.clientY - dragStart.y);
+    syncCropBox();
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+
+  document.getElementById('applyCrop').onclick = () => {
+    if (!baseImg || !cropActive) return;
+    const cRect = canvas.getBoundingClientRect();
+    const sRect = cropBox.getBoundingClientRect();
+    const scaleX = canvas.width / cRect.width;
+    const scaleY = canvas.height / cRect.height;
+
+    const sx = Math.max(0, (sRect.left - cRect.left) * scaleX);
+    const sy = Math.max(0, (sRect.top - cRect.top) * scaleY);
+    const sw = Math.min(canvas.width - sx, sRect.width * scaleX);
+    const sh = Math.min(canvas.height - sy, sRect.height * scaleY);
+    if (sw <= 5 || sh <= 5) return;
+
+    const temp = document.createElement('canvas');
+    temp.width = sw;
+    temp.height = sh;
+    temp.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    const croppedImg = new Image();
+    croppedImg.onload = () => {
+      baseImg = croppedImg;
+      angle = 0; flipX = 1; flipY = 1; texts = [];
+      brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
+      cropActive = false;
+      cropBox.style.display = 'none';
+      renderPhoto();
+      photoStatus.textContent = `Đã cắt còn ${croppedImg.width}x${croppedImg.height}px`;
+    };
+    croppedImg.src = temp.toDataURL('image/png');
+  };
+
+  document.getElementById('resetPhoto').onclick = () => {
+    if (!baseImg) return;
+    angle = 0; flipX = 1; flipY = 1; texts = [];
+    brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
+    cropActive = false; cropBox.style.display = 'none';
+    renderPhoto();
+  };
+
+  document.getElementById('exportPhoto').onclick = () => {
+    if (!baseImg) return;
+    const link = document.createElement('a');
+    link.download = 'edited-photo.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
+</script>
+
+<script type="module">
+  import { FFmpeg } from 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10';
+  import { fetchFile, toBlobURL } from 'https://esm.sh/@ffmpeg/util@0.12.1';
+
+  const videoInput = document.getElementById('videoInput');
+  const videoPreview = document.getElementById('videoPreview');
+  const videoStatus = document.getElementById('videoStatus');
+  const exportVideoBtn = document.getElementById('exportVideo');
+
+  let selectedFile = null;
+  let ffmpeg = null;
+
+  videoInput.addEventListener('change', e => {
+    selectedFile = e.target.files[0] || null;
+    if (!selectedFile) return;
+    videoPreview.src = URL.createObjectURL(selectedFile);
+    videoStatus.textContent = `Đã chọn: ${selectedFile.name}`;
+  });
+
+  async function ensureFFmpeg() {
+    if (ffmpeg) return ffmpeg;
+    videoStatus.textContent = 'Đang tải FFmpeg...';
+    const instance = new FFmpeg();
+    const baseURL = 'https://esm.sh/@ffmpeg/core@0.12.6/dist/esm';
+    await instance.load({
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+    });
+    ffmpeg = instance;
+    return ffmpeg;
+  }
+
+  exportVideoBtn.addEventListener('click', async () => {
+    if (!selectedFile) {
+      videoStatus.textContent = 'Vui lòng chọn video trước.';
+      return;
+    }
+    const start = parseFloat(document.getElementById('startSec').value) || 0;
+    const end = parseFloat(document.getElementById('endSec').value) || 0;
+    const filterChoice = document.getElementById('videoFilter').value;
+    const overlayText = document.getElementById('videoText').value.trim();
+
+    if (end <= start) {
+      videoStatus.textContent = 'Thời gian kết thúc phải lớn hơn bắt đầu.';
+      return;
+    }
+
+    exportVideoBtn.disabled = true;
+    try {
+      const ff = await ensureFFmpeg();
+      videoStatus.textContent = 'Đang xử lý video...';
+
+      await ff.writeFile('input.mp4', await fetchFile(selectedFile));
+
+      const vfList = [];
+      if (filterChoice !== 'none') vfList.push(filterChoice);
+      if (overlayText) {
+        const safeText = overlayText.replace(/:/g, '\\:').replace(/'/g, "\\'");
+        vfList.push(`drawbox=x=10:y=10:w=iw-20:h=44:color=black@0.45:t=fill,drawtext=text='${safeText}':x=20:y=20:fontsize=24:fontcolor=white`);
+      }
+
+      const args = ['-ss', String(start), '-to', String(end), '-i', 'input.mp4'];
+      if (vfList.length > 0) {
+        args.push('-vf', vfList.join(','));
+      }
+      args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', 'output.mp4');
+
+      await ff.exec(args);
+      const data = await ff.readFile('output.mp4');
+      const url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'edited-video.mp4';
+      a.click();
+      videoStatus.textContent = 'Xuất video hoàn tất.';
+    } catch (err) {
+      videoStatus.textContent = 'Không xử lý được video trên môi trường này: ' + (err?.message || err);
+    } finally {
+      exportVideoBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+  </html>
+  
