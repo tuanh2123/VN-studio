@@ -154,6 +154,95 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .scrubber-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scrubber-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .time-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .ruler-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ruler-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--muted);
+      padding: 0 2px;
+      user-select: none;
+    }
+    .scrubber-track {
+      position: relative;
+      height: 36px;
+      background: #131722;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      touch-action: none;
+      overflow: hidden;
+      user-select: none;
+    }
+    .trim-range {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(34, 211, 238, 0.18);
+      border-left: 2px solid #22c55e;
+      border-right: 2px solid #f59e0b;
+      pointer-events: none;
+    }
+    .playhead-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ef4444;
+      pointer-events: none;
+    }
+    .playhead-line::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -5px;
+      width: 12px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 2px;
+    }
+    .sec-grid {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+    }
+    .sec-cell {
+      flex: 1;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
     .clip-list {
       display: flex;
       gap: 8px;
@@ -368,6 +457,32 @@
     </div>
 
     <section class="timeline-dock">
+      <!-- THANH XEM TỪNG GIÂY (SCRUBBER) -->
+      <div class="scrubber-box">
+        <div class="scrubber-head">
+          <div class="row">
+            <strong style="font-size:12px;">Thanh tua từng giây:</strong>
+            <span class="time-badge" id="vTimeNow">00:00.0 / 00:00.0</span>
+          </div>
+          <div class="row">
+            <button id="vStepBack1">-1s</button>
+            <button id="vStepBack01">-0.1s</button>
+            <button id="vPlayPause" class="primary">Phát / Dừng</button>
+            <button id="vStepFwd01">+0.1s</button>
+            <button id="vStepFwd1">+1s</button>
+          </div>
+        </div>
+
+        <div class="ruler-wrap">
+          <div class="ruler-ticks" id="vRulerTicks"></div>
+          <div class="scrubber-track" id="vScrubTrack" title="Chạm hoặc kéo để tua từng giây">
+            <div class="sec-grid" id="vSecGrid"></div>
+            <div class="trim-range" id="vTrimRange"></div>
+            <div class="playhead-line" id="vPlayhead"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="timeline-toolbar">
         <div class="row">
           <strong style="font-size:13px;">Timeline Clip</strong>
@@ -393,7 +508,7 @@
       });
     });
 
-    // ================= PHOTO EDITOR (FIXED TOUCH/MOUSE DRAG) =================
+    // ================= PHOTO EDITOR =================
     const pCanvas = document.getElementById('photoCanvas');
     const pCtx = pCanvas.getContext('2d');
     const cropBox = document.getElementById('cropBox');
@@ -401,7 +516,7 @@
 
     let pImg = null;
     let pAngle = 0, pFlipX = 1, pFlipY = 1;
-    let pLayers = []; // { id, type, content, size, color, hasBox, x, y }
+    let pLayers = [];
     let selectedLayerId = null;
     let pHistory = [];
     let cropOn = false;
@@ -621,7 +736,6 @@
       renderPhoto();
     };
 
-    // Pointer Events hỗ trợ cả chuột và cảm ứng điện thoại
     let dragLayer = null, offset = { x: 0, y: 0 }, dragCrop = false, cropOff = { x: 0, y: 0 };
 
     function toCanvas(clientX, clientY) {
@@ -759,7 +873,7 @@
       renderPhoto(true);
     };
 
-    // ================= VIDEO EDITOR (NATIVE CANVAS + MEDIARECORDER, NO SHAREDARRAYBUFFER REQUIRED) =================
+    // ================= VIDEO EDITOR + SECOND-BY-SECOND SCRUBBER =================
     const vClipInput = document.getElementById('vClipInput');
     const vAudioInput = document.getElementById('vAudioInput');
     const vPlayer = document.getElementById('vPlayer');
@@ -777,9 +891,119 @@
     const vTextPos = document.getElementById('vTextPos');
     const vAspect = document.getElementById('vAspect');
 
+    // Scrubber elements
+    const vTimeNow = document.getElementById('vTimeNow');
+    const vRulerTicks = document.getElementById('vRulerTicks');
+    const vScrubTrack = document.getElementById('vScrubTrack');
+    const vSecGrid = document.getElementById('vSecGrid');
+    const vTrimRange = document.getElementById('vTrimRange');
+    const vPlayhead = document.getElementById('vPlayhead');
+
     let clips = [];
     let selectedIdx = -1;
     let bgmFile = null;
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${s}`;
+    }
+
+    function buildRuler(dur) {
+      vRulerTicks.innerHTML = '';
+      vSecGrid.innerHTML = '';
+      if (!isFinite(dur) || dur <= 0) return;
+
+      const totalSec = Math.max(1, Math.ceil(dur));
+      const cells = Math.min(totalSec, 60);
+      for (let i = 0; i < cells; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'sec-cell';
+        vSecGrid.appendChild(cell);
+      }
+
+      const step = dur <= 10 ? 1 : dur <= 30 ? 2 : dur <= 60 ? 5 : Math.ceil(dur / 10);
+      for (let t = 0; t <= dur; t += step) {
+        const span = document.createElement('span');
+        span.textContent = `${t.toFixed(0)}s`;
+        vRulerTicks.appendChild(span);
+      }
+    }
+
+    function updateScrubberUI() {
+      const dur = isFinite(vPlayer.duration) && vPlayer.duration > 0
+        ? vPlayer.duration
+        : (selectedIdx >= 0 ? clips[selectedIdx].duration : 0);
+      const cur = vPlayer.currentTime || 0;
+      vTimeNow.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+
+      if (dur > 0) {
+        const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+        vPlayhead.style.left = pct + '%';
+
+        const s = Math.max(0, parseFloat(vStart.value) || 0);
+        const e = Math.min(dur, Math.max(s, parseFloat(vEnd.value) || dur));
+        vTrimRange.style.left = ((s / dur) * 100) + '%';
+        vTrimRange.style.width = (((e - s) / dur) * 100) + '%';
+      } else {
+        vPlayhead.style.left = '0%';
+        vTrimRange.style.left = '0%';
+        vTrimRange.style.width = '0%';
+      }
+    }
+
+    function seekToClientX(clientX) {
+      const dur = vPlayer.duration;
+      if (!isFinite(dur) || dur <= 0) return;
+      const r = vScrubTrack.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      vPlayer.currentTime = Number((ratio * dur).toFixed(2));
+      updateScrubberUI();
+    }
+
+    let scrubbing = false;
+    vScrubTrack.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      vScrubTrack.setPointerCapture(e.pointerId);
+      scrubbing = true;
+      vPlayer.pause();
+      seekToClientX(e.clientX);
+    });
+    vScrubTrack.addEventListener('pointermove', e => {
+      if (!scrubbing) return;
+      e.preventDefault();
+      seekToClientX(e.clientX);
+    });
+    vScrubTrack.addEventListener('pointerup', e => {
+      if (scrubbing) {
+        try { vScrubTrack.releasePointerCapture(e.pointerId); } catch (_) {}
+        scrubbing = false;
+      }
+    });
+
+    function nudgeVideo(delta) {
+      if (!isFinite(vPlayer.duration) || vPlayer.duration <= 0) return;
+      vPlayer.pause();
+      vPlayer.currentTime = Math.min(vPlayer.duration, Math.max(0, Number((vPlayer.currentTime + delta).toFixed(2))));
+      updateScrubberUI();
+    }
+    document.getElementById('vStepBack1').onclick = () => nudgeVideo(-1);
+    document.getElementById('vStepBack01').onclick = () => nudgeVideo(-0.1);
+    document.getElementById('vStepFwd01').onclick = () => nudgeVideo(0.1);
+    document.getElementById('vStepFwd1').onclick = () => nudgeVideo(1);
+    document.getElementById('vPlayPause').onclick = () => {
+      if (!vPlayer.src) return;
+      if (vPlayer.paused) vPlayer.play();
+      else vPlayer.pause();
+    };
+
+    vPlayer.addEventListener('timeupdate', updateScrubberUI);
+    vPlayer.addEventListener('seeked', updateScrubberUI);
+    vPlayer.addEventListener('loadedmetadata', () => {
+      buildRuler(vPlayer.duration);
+      updateScrubberUI();
+    });
 
     function getCanvasCssFilter(key) {
       if (key === 'vivid') return 'brightness(110%) contrast(125%) saturate(135%)';
@@ -812,6 +1036,7 @@
         div.onclick = () => selectClip(idx);
         vClipList.appendChild(div);
       });
+      updateScrubberUI();
     }
 
     function selectClip(idx) {
@@ -951,7 +1176,6 @@
         const pos = vTextPos.value;
         const aspect = vAspect.value;
 
-        // Xác định kích thước khung hình xuất
         const firstClip = clips[0];
         const swap = rot === 90 || rot === 270;
         let outW = swap ? firstClip.height : firstClip.width;
@@ -970,7 +1194,6 @@
         workerVid.crossOrigin = 'anonymous';
         workerVid.muted = false;
 
-        // Trộn âm thanh bằng Web Audio API
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const audioCtx = new AudioCtx();
         await audioCtx.resume();
