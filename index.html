@@ -3,88 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo & Video Editor Pro</title>
+  <title>CapCut-Style Web Studio (Photo & Video)</title>
   <style>
     :root {
-      --bg: #111318;
-      --panel: #1b1f27;
-      --border: #2c3240;
-      --text: #eef1f6;
-      --muted: #9aa3b2;
-      --accent: #3b82f6;
+      --bg: #0e1015;
+      --panel: #171a22;
+      --panel-2: #1f2430;
+      --border: #2b3242;
+      --text: #eef2f8;
+      --muted: #98a2b3;
+      --accent: #22d3ee;
+      --accent-2: #3b82f6;
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
-      line-height: 1.4;
-    }
-    .wrap { max-width: 1160px; margin: 0 auto; }
-    h1 { font-size: 20px; margin-bottom: 12px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      padding: 8px 16px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: var(--accent); border-color: var(--accent); }
-    .panel { display: none; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
-    .panel.active { display: flex; }
-    .stage {
-      flex: 1 1 560px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      min-height: 340px;
+      min-height: 100vh;
       display: flex;
+      flex-direction: column;
+    }
+    header {
+      height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(34,211,238,0.15); color: var(--accent); border: 1px solid rgba(34,211,238,0.35); }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tab-btn.active { background: var(--accent-2); border-color: var(--accent-2); font-weight: 600; }
+
+    .workspace {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .workspace.active { display: flex; }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 360px;
+      gap: 12px;
+      min-height: 430px;
+    }
+    @media (max-width: 900px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+
+    .player-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
       overflow: hidden;
+      min-height: 320px;
     }
-    canvas, video { max-width: 100%; max-height: 480px; display: block; }
-    .controls {
-      flex: 0 0 350px;
+    canvas, video {
+      max-width: 100%;
+      max-height: 410px;
+      border-radius: 6px;
+      background: #07080b;
+    }
+
+    .inspector {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 82vh;
+      gap: 10px;
+      max-height: 540px;
       overflow-y: auto;
     }
-    .group { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
-    .group:first-child { border-top: none; padding-top: 0; }
-    label { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
+    .sec { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .sec:first-child { border-top: none; padding-top: 0; }
+    .sec-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 700; }
+    label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
     input[type="range"], input[type="text"], input[type="number"], select {
       width: 100%;
       padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 5px;
+      font-size: 13px;
     }
     .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     button {
-      padding: 7px 11px;
+      padding: 6px 10px;
+      border-radius: 6px;
       border: 1px solid var(--border);
-      background: #252b36;
+      background: var(--panel-2);
       color: var(--text);
-      border-radius: 5px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
     }
-    button:hover { background: #2f3746; }
-    button.primary { background: var(--accent); border-color: var(--accent); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:hover { border-color: #4b5563; background: #262c3b; }
+    button.primary { background: var(--accent-2); border-color: var(--accent-2); font-weight: 600; }
+    button.cyan { background: #0891b2; border-color: #22d3ee; font-weight: 600; }
+    button.danger { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fca5a5; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* CapCut-style Timeline Dock */
+    .timeline-dock {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .timeline-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .clip-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 76px;
+      align-items: center;
+    }
+    .clip-card {
+      min-width: 155px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .clip-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .clip-meta { color: var(--muted); font-size: 11px; }
     .crop-box {
       position: absolute;
       border: 2px dashed #22c55e;
@@ -92,579 +181,738 @@
       cursor: move;
       display: none;
     }
-    .sticker-bar button { padding: 5px 8px; font-size: 16px; }
-    .status { font-size: 12px; color: var(--muted); min-height: 18px; word-break: break-word; }
+    .status { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Photo & Video Editor</h1>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="photo">Sửa ảnh</button>
-    <button class="tab-btn" data-tab="video">Sửa video</button>
-  </div>
-
-  <!-- PHOTO TAB -->
-  <section id="tab-photo" class="panel active">
-    <div class="stage" id="photoStage">
-      <canvas id="photoCanvas"></canvas>
-      <div id="cropBox" class="crop-box"></div>
+  <header>
+    <div class="brand">
+      <span>CapCut-Style Studio</span>
+      <span class="badge">Photo & Video</span>
     </div>
-
-    <div class="controls">
-      <div class="group">
-        <label>Chọn ảnh</label>
-        <input type="file" id="photoInput" accept="image/*" />
-      </div>
-
-      <div class="group">
-        <label>Xoay / Lật / Hoàn tác</label>
-        <div class="row">
-          <button id="rotLeft">-90°</button>
-          <button id="rotRight">+90°</button>
-          <button id="flipH">Lật ngang</button>
-          <button id="flipV">Lật dọc</button>
-          <button id="undoPhoto">Hoàn tác</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <label>Cắt ảnh (kéo khung xanh trên ảnh)</label>
-        <div class="row">
-          <button id="toggleCrop">Khung cắt</button>
-          <button id="applyCrop">Áp dụng cắt</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <label><span>Độ sáng</span><span id="brightVal">100%</span></label>
-        <input type="range" id="brightness" min="0" max="200" value="100" />
-
-        <label><span>Tương phản</span><span id="contrastVal">100%</span></label>
-        <input type="range" id="contrast" min="0" max="200" value="100" />
-
-        <label><span>Bão hòa</span><span id="saturateVal">100%</span></label>
-        <input type="range" id="saturate" min="0" max="200" value="100" />
-
-        <label><span>Làm mờ (Blur)</span><span id="blurVal">0px</span></label>
-        <input type="range" id="blur" min="0" max="15" step="0.5" value="0" />
-
-        <label><span>Xoay sắc độ (Hue)</span><span id="hueVal">0°</span></label>
-        <input type="range" id="hue" min="0" max="360" value="0" />
-      </div>
-
-      <div class="group">
-        <label>Viền ảnh</label>
-        <div class="row">
-          <input type="number" id="borderWidth" value="0" min="0" max="100" style="width:76px" title="Độ dày viền (px)" />
-          <input type="color" id="borderColor" value="#ffffff" style="width:46px;height:32px;padding:2px" />
-          <span style="font-size:12px;color:var(--muted)">Độ dày (px)</span>
-        </div>
-      </div>
-
-      <div class="group">
-        <label>Chèn chữ (kéo chữ trực tiếp trên ảnh)</label>
-        <input type="text" id="textInput" placeholder="Nhập nội dung chữ..." />
-        <div class="row">
-          <input type="number" id="textSize" value="32" min="12" max="180" style="width:72px" />
-          <input type="color" id="textColor" value="#ffffff" style="width:42px;height:32px;padding:2px" />
-          <label style="gap:4px;font-size:12px"><input type="checkbox" id="textBg" checked /> Nền</label>
-          <button id="addTextBtn">Thêm</button>
-        </div>
-      </div>
-
-      <div class="group">
-        <label>Nhãn dán (kéo thả được trên ảnh)</label>
-        <div class="row sticker-bar">
-          <button type="button" class="sticker-btn" data-sticker="❤️">❤️</button>
-          <button type="button" class="sticker-btn" data-sticker="🔥">🔥</button>
-          <button type="button" class="sticker-btn" data-sticker="⭐">⭐</button>
-          <button type="button" class="sticker-btn" data-sticker="😂">😂</button>
-          <button type="button" class="sticker-btn" data-sticker="✨">✨</button>
-        </div>
-      </div>
-
-      <div class="row">
-        <button id="resetPhoto">Đặt lại</button>
-        <button id="exportPhoto" class="primary">Tải ảnh về</button>
-      </div>
-      <div class="status" id="photoStatus"></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="photo">Chỉnh ảnh</button>
+      <button class="tab-btn" data-tab="video">Dựng video (Timeline)</button>
     </div>
-  </section>
+  </header>
 
-  <!-- VIDEO TAB -->
-  <section id="tab-video" class="panel">
-    <div class="stage">
-      <video id="videoPreview" controls></video>
-    </div>
-
-    <div class="controls">
-      <div class="group">
-        <label>Chọn video</label>
-        <input type="file" id="videoInput" accept="video/*" />
+  <!-- ================= PHOTO STUDIO ================= -->
+  <main id="tab-photo" class="workspace active">
+    <div class="top-grid">
+      <div class="player-box" id="photoBox">
+        <canvas id="photoCanvas"></canvas>
+        <div id="cropBox" class="crop-box"></div>
       </div>
 
-      <div class="group">
-        <label>Cắt đoạn (giây)</label>
-        <div class="row">
-          <input type="number" id="startSec" value="0" min="0" step="0.1" style="width:82px" />
-          <button id="markStart" type="button">Lấy mốc đầu</button>
-          <input type="number" id="endSec" value="5" min="0.1" step="0.1" style="width:82px" />
-          <button id="markEnd" type="button">Lấy mốc cuối</button>
+      <aside class="inspector">
+        <div class="sec">
+          <div class="sec-title">1. Nguồn ảnh & Lịch sử</div>
+          <input type="file" id="photoInput" accept="image/*" />
+          <div class="row">
+            <button id="pUndo">Hoàn tác</button>
+            <button id="pReset">Khôi phục</button>
+            <button id="pExport" class="cyan">Xuất PNG</button>
+          </div>
         </div>
+
+        <div class="sec">
+          <div class="sec-title">2. Tỉ lệ khung hình & Cắt / Xoay / Lật</div>
+          <div class="row">
+            <select id="pRatio" style="width:120px">
+              <option value="free">Tỉ lệ tự do</option>
+              <option value="1:1">1:1 (Vuông)</option>
+              <option value="4:5">4:5 (Bài đăng)</option>
+              <option value="9:16">9:16 (Story/TikTok)</option>
+              <option value="16:9">16:9 (Ngang)</option>
+            </select>
+            <button id="pToggleCrop">Khung cắt</button>
+            <button id="pApplyCrop" class="primary">Áp dụng cắt</button>
+          </div>
+          <div class="row">
+            <button id="pRotL">Xoay -90°</button>
+            <button id="pRotR">Xoay +90°</button>
+            <button id="pFlipH">Lật ngang</button>
+            <button id="pFlipV">Lật dọc</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">3. Màu sắc & Hiệu ứng (CapCut Adjust)</div>
+          <label><span>Độ sáng</span><span id="vBright">100%</span></label>
+          <input type="range" id="pBright" min="0" max="200" value="100" />
+          <label><span>Tương phản</span><span id="vContrast">100%</span></label>
+          <input type="range" id="pContrast" min="0" max="200" value="100" />
+          <label><span>Độ bão hòa</span><span id="vSat">100%</span></label>
+          <input type="range" id="pSat" min="0" max="200" value="100" />
+          <label><span>Làm mờ (Blur)</span><span id="vBlur">0px</span></label>
+          <input type="range" id="pBlur" min="0" max="15" step="0.5" value="0" />
+          <label><span>Sắc độ (Hue)</span><span id="vHue">0°</span></label>
+          <input type="range" id="pHue" min="0" max="360" value="0" />
+          <label><span>Vignette (Tối góc)</span><span id="vVig">0%</span></label>
+          <input type="range" id="pVig" min="0" max="100" value="0" />
+          <div class="row">
+            <button class="p-preset" data-preset="normal">Gốc</button>
+            <button class="p-preset" data-preset="vivid">Rực rỡ</button>
+            <button class="p-preset" data-preset="bw">Trắng đen</button>
+            <button class="p-preset" data-preset="warm">Ấm áp</button>
+            <button class="p-preset" data-preset="cool">Lạnh / Film</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">4. Chữ & Nhãn dán (Kéo thả trên ảnh)</div>
+          <input type="text" id="pText" placeholder="Nhập chữ..." />
+          <div class="row">
+            <input type="number" id="pTextSize" value="32" min="12" max="180" style="width:72px" />
+            <input type="color" id="pTextColor" value="#ffffff" style="width:42px;height:30px;padding:1px" />
+            <label style="gap:4px"><input type="checkbox" id="pTextBox" checked /> Nền chữ</label>
+            <button id="pAddText" class="primary">+ Chữ</button>
+          </div>
+          <div class="row">
+            <button class="p-sticker" data-s="🔥">🔥</button>
+            <button class="p-sticker" data-s="❤️">❤️</button>
+            <button class="p-sticker" data-s="✨">✨</button>
+            <button class="p-sticker" data-s="😂">😂</button>
+            <button class="p-sticker" data-s="🎬">🎬</button>
+            <button class="p-sticker" data-s="⭐">⭐</button>
+          </div>
+        </div>
+
+        <div class="status" id="photoStatus">Sẵn sàng chỉnh sửa ảnh.</div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ================= VIDEO STUDIO (CAPCUT TIMELINE) ================= -->
+  <main id="tab-video" class="workspace">
+    <div class="top-grid">
+      <div class="player-box">
+        <video id="vPlayer" controls></video>
       </div>
 
-      <div class="group">
-        <label>Tốc độ & Xoay & Âm thanh</label>
-        <div class="row">
-          <select id="videoSpeed" style="width:110px">
-            <option value="0.5">0.5x</option>
-            <option value="1" selected>1.0x</option>
-            <option value="1.5">1.5x</option>
-            <option value="2">2.0x</option>
+      <aside class="inspector">
+        <div class="sec">
+          <div class="sec-title">1. Thêm Clip & Nhạc nền</div>
+          <label>Thêm video clip vào Timeline</label>
+          <input type="file" id="vClipInput" accept="video/*" multiple />
+          <label>Nhạc nền (MP3/WAV/M4A - tùy chọn)</label>
+          <input type="file" id="vAudioInput" accept="audio/*" />
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">2. Cắt đoạn (Trim) & Tốc độ & Xoay</div>
+          <div class="row">
+            <input type="number" id="vStart" value="0" min="0" step="0.1" style="width:78px" title="Bắt đầu (s)" />
+            <button id="vMarkStart">Lấy đầu</button>
+            <input type="number" id="vEnd" value="5" min="0.1" step="0.1" style="width:78px" title="Kết thúc (s)" />
+            <button id="vMarkEnd">Lấy cuối</button>
+          </div>
+          <div class="row">
+            <select id="vSpeed" style="width:105px">
+              <option value="0.5">Tốc độ 0.5x</option>
+              <option value="1" selected>Tốc độ 1.0x</option>
+              <option value="1.25">Tốc độ 1.25x</option>
+              <option value="1.5">Tốc độ 1.5x</option>
+              <option value="2">Tốc độ 2.0x</option>
+            </select>
+            <select id="vRotate" style="width:105px">
+              <option value="0" selected>Xoay 0°</option>
+              <option value="90">Xoay 90°</option>
+              <option value="180">Xoay 180°</option>
+              <option value="270">Xoay 270°</option>
+            </select>
+            <label style="gap:4px"><input type="checkbox" id="vMute" /> Tắt tiếng gốc</label>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">3. Bộ lọc, Chữ & Khung hình</div>
+          <select id="vFilter">
+            <option value="none">Bộ lọc: Gốc</option>
+            <option value="eq=brightness=0.08:contrast=1.25:saturation=1.35">Rực rỡ (Vivid)</option>
+            <option value="hue=s=0">Trắng đen (B&W)</option>
+            <option value="colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131">Cổ điển (Sepia)</option>
+            <option value="eq=contrast=1.35:brightness=-0.06:saturation=0.82">Điện ảnh (Cinema)</option>
           </select>
-          <select id="videoRotate" style="width:110px">
-            <option value="0" selected>Xoay 0°</option>
-            <option value="90">Xoay 90°</option>
-            <option value="180">Xoay 180°</option>
-            <option value="270">Xoay 270°</option>
-          </select>
-          <label style="gap:4px;font-size:12px"><input type="checkbox" id="muteVideo" /> Tắt tiếng</label>
+
+          <input type="text" id="vText" placeholder="Phụ đề / chữ trên video..." />
+          <div class="row">
+            <select id="vTextPos" style="width:130px">
+              <option value="bottom" selected>Dưới (Phụ đề)</option>
+              <option value="top">Trên cùng</option>
+              <option value="center">Giữa màn hình</option>
+            </select>
+            <select id="vAspect" style="width:150px">
+              <option value="keep" selected>Giữ tỉ lệ gốc</option>
+              <option value="9:16">9:16 (1080x1920)</option>
+              <option value="1:1">1:1 (1080x1080)</option>
+              <option value="16:9">16:9 (1920x1080)</option>
+            </select>
+          </div>
         </div>
-      </div>
 
-      <div class="group">
-        <label>Bộ lọc màu</label>
-        <select id="videoFilter">
-          <option value="none">Không lọc</option>
-          <option value="eq=brightness=0.1:contrast=1.2:saturation=1.3">Tươi & nét</option>
-          <option value="hue=s=0">Trắng đen</option>
-          <option value="colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131">Sepia</option>
-          <option value="eq=contrast=1.35:brightness=-0.05:saturation=0.8">Điện ảnh</option>
-        </select>
-      </div>
-
-      <div class="group">
-        <label>Chèn chữ lên video</label>
-        <input type="text" id="videoText" placeholder="Chữ hiển thị trên video..." />
-        <select id="videoTextPos">
-          <option value="top">Trên cùng</option>
-          <option value="bottom" selected>Dưới cùng</option>
-        </select>
-      </div>
-
-      <button id="exportVideo" class="primary">Xuất video (MP4)</button>
-      <div class="status" id="videoStatus">Chờ chọn video...</div>
+        <div class="sec">
+          <div class="sec-title">4. Xuất thành phẩm</div>
+          <button id="vExport" class="cyan">Ghép & Xuất MP4</button>
+          <div class="status" id="vStatus">Chưa có clip nào trong Timeline.</div>
+        </div>
+      </aside>
     </div>
-  </section>
-</div>
 
-<script>
-  // Chuyển tab
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    <!-- TIMELINE MULTI-CLIP DOCK -->
+    <section class="timeline-dock">
+      <div class="timeline-toolbar">
+        <div class="row">
+          <strong style="font-size:13px;">Timeline Clip</strong>
+          <button id="vSplitClip">Tách clip tại mốc đang phát</button>
+          <button id="vMoveLeft">◀ Sang trái</button>
+          <button id="vMoveRight">Sang phải ▶</button>
+          <button id="vDelClip" class="danger">Xóa clip</button>
+        </div>
+        <div class="status" id="vAudioInfo">Nhạc nền: Chưa chọn</div>
+      </div>
+      <div class="clip-list" id="vClipList"></div>
+    </section>
+  </main>
+
+  <script>
+    // Chuyển tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.workspace').forEach(w => w.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
     });
-  });
 
-  // --- PHOTO EDITOR ---
-  const canvas = document.getElementById('photoCanvas');
-  const ctx = canvas.getContext('2d');
-  const cropBox = document.getElementById('cropBox');
-  const photoStatus = document.getElementById('photoStatus');
+    // ================= PHOTO EDITOR LOGIC =================
+    const pCanvas = document.getElementById('photoCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    const cropBox = document.getElementById('cropBox');
+    const photoStatus = document.getElementById('photoStatus');
 
-  let baseImg = null;
-  let angle = 0;
-  let flipX = 1;
-  let flipY = 1;
-  let layers = []; // { type: 'text'|'sticker', content, size, color, hasBg, x, y }
-  let historyStack = [];
-  let cropActive = false;
-  let cropRect = { x: 40, y: 40, w: 180, h: 130 };
+    let pImg = null;
+    let pAngle = 0, pFlipX = 1, pFlipY = 1;
+    let pLayers = [];
+    let pHistory = [];
+    let cropOn = false;
+    let cropRect = { x: 40, y: 40, w: 180, h: 180 };
 
-  const brightEl = document.getElementById('brightness');
-  const contrastEl = document.getElementById('contrast');
-  const saturateEl = document.getElementById('saturate');
-  const blurEl = document.getElementById('blur');
-  const hueEl = document.getElementById('hue');
-  const borderWidthEl = document.getElementById('borderWidth');
-  const borderColorEl = document.getElementById('borderColor');
+    const elBright = document.getElementById('pBright');
+    const elContrast = document.getElementById('pContrast');
+    const elSat = document.getElementById('pSat');
+    const elBlur = document.getElementById('pBlur');
+    const elHue = document.getElementById('pHue');
+    const elVig = document.getElementById('pVig');
+    const elRatio = document.getElementById('pRatio');
 
-  function snapshotState() {
-    if (!baseImg) return;
-    historyStack.push({
-      src: baseImg.src,
-      angle, flipX, flipY,
-      layers: JSON.parse(JSON.stringify(layers)),
-      b: brightEl.value, c: contrastEl.value, s: saturateEl.value,
-      bl: blurEl.value, h: hueEl.value,
-      bw: borderWidthEl.value, bc: borderColorEl.value
-    });
-    if (historyStack.length > 20) historyStack.shift();
-  }
-
-  function restoreState(st) {
-    const img = new Image();
-    img.onload = () => {
-      baseImg = img;
-      angle = st.angle; flipX = st.flipX; flipY = st.flipY;
-      layers = st.layers;
-      brightEl.value = st.b; contrastEl.value = st.c; saturateEl.value = st.s;
-      blurEl.value = st.bl; hueEl.value = st.h;
-      borderWidthEl.value = st.bw; borderColorEl.value = st.bc;
-      renderPhoto();
-    };
-    img.src = st.src;
-  }
-
-  function getFilterString() {
-    document.getElementById('brightVal').textContent = brightEl.value + '%';
-    document.getElementById('contrastVal').textContent = contrastEl.value + '%';
-    document.getElementById('saturateVal').textContent = saturateEl.value + '%';
-    document.getElementById('blurVal').textContent = blurEl.value + 'px';
-    document.getElementById('hueVal').textContent = hueEl.value + '°';
-    return `brightness(${brightEl.value}%) contrast(${contrastEl.value}%) saturate(${saturateEl.value}%) blur(${blurEl.value}px) hue-rotate(${hueEl.value}deg)`;
-  }
-
-  function renderPhoto() {
-    if (!baseImg) return;
-    const rad = (angle * Math.PI) / 180;
-    const swap = Math.abs(angle % 180) === 90;
-    const imgW = swap ? baseImg.height : baseImg.width;
-    const imgH = swap ? baseImg.width : baseImg.height;
-    const bw = Math.max(0, parseInt(borderWidthEl.value, 10) || 0);
-
-    canvas.width = imgW + bw * 2;
-    canvas.height = imgH + bw * 2;
-
-    if (bw > 0) {
-      ctx.fillStyle = borderColorEl.value;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function pushHistory() {
+      if (!pImg) return;
+      pHistory.push({
+        src: pImg.src,
+        angle: pAngle, flipX: pFlipX, flipY: pFlipY,
+        layers: JSON.parse(JSON.stringify(pLayers)),
+        b: elBright.value, c: elContrast.value, s: elSat.value,
+        bl: elBlur.value, h: elHue.value, vig: elVig.value
+      });
+      if (pHistory.length > 25) pHistory.shift();
     }
 
-    ctx.save();
-    ctx.filter = getFilterString();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate(rad);
-    ctx.scale(flipX, flipY);
-    ctx.drawImage(baseImg, -baseImg.width / 2, -baseImg.height / 2);
-    ctx.restore();
-
-    layers.forEach(item => {
-      ctx.save();
-      ctx.font = `bold ${item.size}px sans-serif`;
-      ctx.textBaseline = 'top';
-      if (item.type === 'text') {
-        if (item.hasBg) {
-          const metrics = ctx.measureText(item.content);
-          ctx.fillStyle = 'rgba(0,0,0,0.55)';
-          ctx.fillRect(item.x - 6, item.y - 4, metrics.width + 12, item.size + 8);
-        }
-        ctx.fillStyle = item.color;
-        ctx.fillText(item.content, item.x, item.y);
-      } else {
-        ctx.fillText(item.content, item.x, item.y);
-      }
-      ctx.restore();
-    });
-  }
-
-  document.getElementById('photoInput').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
+    function applyState(st) {
       const img = new Image();
       img.onload = () => {
-        baseImg = img;
-        angle = 0; flipX = 1; flipY = 1; layers = []; historyStack = [];
-        brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
-        blurEl.value = 0; hueEl.value = 0; borderWidthEl.value = 0;
+        pImg = img;
+        pAngle = st.angle; pFlipX = st.flipX; pFlipY = st.flipY;
+        pLayers = st.layers;
+        elBright.value = st.b; elContrast.value = st.c; elSat.value = st.s;
+        elBlur.value = st.bl; elHue.value = st.h; elVig.value = st.vig;
         renderPhoto();
-        photoStatus.textContent = `Đã tải: ${img.width}x${img.height}px`;
       };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
+      img.src = st.src;
+    }
 
-  document.getElementById('rotLeft').onclick = () => { if (!baseImg) return; snapshotState(); angle = (angle - 90 + 360) % 360; renderPhoto(); };
-  document.getElementById('rotRight').onclick = () => { if (!baseImg) return; snapshotState(); angle = (angle + 90) % 360; renderPhoto(); };
-  document.getElementById('flipH').onclick = () => { if (!baseImg) return; snapshotState(); flipX *= -1; renderPhoto(); };
-  document.getElementById('flipV').onclick = () => { if (!baseImg) return; snapshotState(); flipY *= -1; renderPhoto(); };
-  document.getElementById('undoPhoto').onclick = () => {
-    const prev = historyStack.pop();
-    if (prev) restoreState(prev);
-  };
+    function updateLabels() {
+      document.getElementById('vBright').textContent = elBright.value + '%';
+      document.getElementById('vContrast').textContent = elContrast.value + '%';
+      document.getElementById('vSat').textContent = elSat.value + '%';
+      document.getElementById('vBlur').textContent = elBlur.value + 'px';
+      document.getElementById('vHue').textContent = elHue.value + '°';
+      document.getElementById('vVig').textContent = elVig.value + '%';
+    }
 
-  [brightEl, contrastEl, saturateEl, blurEl, hueEl, borderWidthEl, borderColorEl].forEach(el => {
-    el.addEventListener('input', renderPhoto);
-  });
+    function renderPhoto() {
+      if (!pImg) return;
+      updateLabels();
+      const swap = Math.abs(pAngle % 180) === 90;
+      const w = swap ? pImg.height : pImg.width;
+      const h = swap ? pImg.width : pImg.height;
+      pCanvas.width = w;
+      pCanvas.height = h;
 
-  document.getElementById('addTextBtn').onclick = () => {
-    const content = document.getElementById('textInput').value.trim();
-    if (!content || !baseImg) return;
-    snapshotState();
-    const size = parseInt(document.getElementById('textSize').value, 10) || 32;
-    const color = document.getElementById('textColor').value;
-    const hasBg = document.getElementById('textBg').checked;
-    layers.push({ type: 'text', content, size, color, hasBg, x: 30, y: 30 + layers.length * 40 });
-    renderPhoto();
-  };
+      pCtx.save();
+      pCtx.filter = `brightness(${elBright.value}%) contrast(${elContrast.value}%) saturate(${elSat.value}%) blur(${elBlur.value}px) hue-rotate(${elHue.value}deg)`;
+      pCtx.translate(w / 2, h / 2);
+      pCtx.rotate((pAngle * Math.PI) / 180);
+      pCtx.scale(pFlipX, pFlipY);
+      pCtx.drawImage(pImg, -pImg.width / 2, -pImg.height / 2);
+      pCtx.restore();
 
-  document.querySelectorAll('.sticker-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (!baseImg) return;
-      snapshotState();
-      layers.push({ type: 'sticker', content: btn.dataset.sticker, size: 54, x: 50 + layers.length * 20, y: 50 });
-      renderPhoto();
+      const vig = parseInt(elVig.value, 10) || 0;
+      if (vig > 0) {
+        const g = pCtx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.25, w / 2, h / 2, Math.max(w, h) * 0.72);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, `rgba(0,0,0,${(vig / 100) * 0.85})`);
+        pCtx.fillStyle = g;
+        pCtx.fillRect(0, 0, w, h);
+      }
+
+      pLayers.forEach(item => {
+        pCtx.save();
+        pCtx.font = `bold ${item.size}px sans-serif`;
+        pCtx.textBaseline = 'top';
+        if (item.type === 'text') {
+          if (item.hasBox) {
+            const m = pCtx.measureText(item.content);
+            pCtx.fillStyle = 'rgba(0,0,0,0.6)';
+            pCtx.fillRect(item.x - 6, item.y - 4, m.width + 12, item.size + 8);
+          }
+          pCtx.fillStyle = item.color;
+          pCtx.fillText(item.content, item.x, item.y);
+        } else {
+          pCtx.fillText(item.content, item.x, item.y);
+        }
+        pCtx.restore();
+      });
+    }
+
+    document.getElementById('photoInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          pImg = img;
+          pAngle = 0; pFlipX = 1; pFlipY = 1; pLayers = []; pHistory = [];
+          elBright.value = 100; elContrast.value = 100; elSat.value = 100;
+          elBlur.value = 0; elHue.value = 0; elVig.value = 0;
+          renderPhoto();
+          photoStatus.textContent = `Đã tải ảnh (${img.width}x${img.height})`;
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
     });
-  });
 
-  // Kéo layer chữ/nhãn trực tiếp trên canvas
-  let activeLayer = null;
-  let layerOffset = { x: 0, y: 0 };
-
-  function toCanvasCoords(clientX, clientY) {
-    const r = canvas.getBoundingClientRect();
-    return {
-      x: (clientX - r.left) * (canvas.width / r.width),
-      y: (clientY - r.top) * (canvas.height / r.height)
-    };
-  }
-
-  canvas.addEventListener('mousedown', e => {
-    if (!baseImg || cropActive) return;
-    const pt = toCanvasCoords(e.clientX, e.clientY);
-    for (let i = layers.length - 1; i >= 0; i--) {
-      const l = layers[i];
-      ctx.font = `bold ${l.size}px sans-serif`;
-      const w = Math.max(40, ctx.measureText(l.content).width);
-      const h = l.size * 1.2;
-      if (pt.x >= l.x - 8 && pt.x <= l.x + w + 8 && pt.y >= l.y - 6 && pt.y <= l.y + h) {
-        snapshotState();
-        activeLayer = l;
-        layerOffset = { x: pt.x - l.x, y: pt.y - l.y };
-        break;
-      }
-    }
-  });
-
-  // Khung cắt
-  function syncCropBox() {
-    cropBox.style.left = cropRect.x + 'px';
-    cropBox.style.top = cropRect.y + 'px';
-    cropBox.style.width = cropRect.w + 'px';
-    cropBox.style.height = cropRect.h + 'px';
-  }
-
-  document.getElementById('toggleCrop').onclick = () => {
-    if (!baseImg) return;
-    cropActive = !cropActive;
-    cropBox.style.display = cropActive ? 'block' : 'none';
-    syncCropBox();
-  };
-
-  let draggingCrop = false, cropStart = { x: 0, y: 0 };
-  cropBox.addEventListener('mousedown', e => {
-    draggingCrop = true;
-    cropStart = { x: e.clientX - cropRect.x, y: e.clientY - cropRect.y };
-  });
-
-  window.addEventListener('mousemove', e => {
-    if (activeLayer) {
-      const pt = toCanvasCoords(e.clientX, e.clientY);
-      activeLayer.x = pt.x - layerOffset.x;
-      activeLayer.y = pt.y - layerOffset.y;
-      renderPhoto();
-      return;
-    }
-    if (draggingCrop) {
-      cropRect.x = Math.max(0, e.clientX - cropStart.x);
-      cropRect.y = Math.max(0, e.clientY - cropStart.y);
-      syncCropBox();
-    }
-  });
-
-  window.addEventListener('mouseup', () => {
-    activeLayer = null;
-    draggingCrop = false;
-  });
-
-  document.getElementById('applyCrop').onclick = () => {
-    if (!baseImg || !cropActive) return;
-    const cRect = canvas.getBoundingClientRect();
-    const sRect = cropBox.getBoundingClientRect();
-    const scaleX = canvas.width / cRect.width;
-    const scaleY = canvas.height / cRect.height;
-
-    const sx = Math.max(0, (sRect.left - cRect.left) * scaleX);
-    const sy = Math.max(0, (sRect.top - cRect.top) * scaleY);
-    const sw = Math.min(canvas.width - sx, sRect.width * scaleX);
-    const sh = Math.min(canvas.height - sy, sRect.height * scaleY);
-    if (sw <= 5 || sh <= 5) return;
-
-    snapshotState();
-    const temp = document.createElement('canvas');
-    temp.width = sw;
-    temp.height = sh;
-    temp.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
-
-    const croppedImg = new Image();
-    croppedImg.onload = () => {
-      baseImg = croppedImg;
-      angle = 0; flipX = 1; flipY = 1; layers = [];
-      brightEl.value = 100; contrastEl.value = 100; saturateEl.value = 100;
-      blurEl.value = 0; hueEl.value = 0; borderWidthEl.value = 0;
-      cropActive = false;
-      cropBox.style.display = 'none';
-      renderPhoto();
-      photoStatus.textContent = `Đã cắt còn ${croppedImg.width}x${croppedImg.height}px`;
-    };
-    croppedImg.src = temp.toDataURL('image/png');
-  };
-
-  document.getElementById('resetPhoto').onclick = () => {
-    const first = historyStack[0];
-    if (first) {
-      historyStack = [];
-      restoreState(first);
-    }
-  };
-
-  document.getElementById('exportPhoto').onclick = () => {
-    if (!baseImg) return;
-    const link = document.createElement('a');
-    link.download = 'edited-photo.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  };
-</script>
-
-<script type="module">
-  import { FFmpeg } from 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10';
-  import { fetchFile, toBlobURL } from 'https://esm.sh/@ffmpeg/util@0.12.1';
-
-  const videoInput = document.getElementById('videoInput');
-  const videoPrevieew = document.getElementById('videoPreview');
-  const videoStatus = document.getElementById('videoStatus');
-  const exportVideoBtn = document.getElementById('exportVideo');
-  const startSecEl = document.getElementById('startSec');
-  const endSecEl = document.getElementById('endSec');
-  const speedEl = document.getElementById('videoSpeed');
-
-  let selectedFile = null;
-  let ffmpeg = null;
-
-  videoInput.addEventListener('change', e => {
-    selectedFile = e.target.files[0] || null;
-    if (!selectedFile) return;
-    videoPreview.src = URL.createObjectURL(selectedFile);
-    videoStatus.textContent = `Đã chọn: ${selectedFile.name}`;
-  });
-
-  videoPreview.addEventListener('loadedmetadata', () => {
-    if (isFinite(videoPreview.duration) && videoPreview.duration > 0) {
-      endSecEl.value = videoPreview.duration.toFixed(1);
-    }
-  });
-
-  speedEl.addEventListener('change', () => {
-    videoPreview.playbackRate = parseFloat(speedEl.value) || 1;
-  });
-
-  document.getElementById('markStart').onclick = () => {
-    startSecEl.value = videoPreview.currentTime.toFixed(1);
-  };
-  document.getElementById('markEnd').onclick = () => {
-    endSecEl.value = Math.max(0.1, videoPreview.currentTime).toFixed(1);
-  };
-
-  async function ensureFFmpeg() {
-    if (ffmpeg) return ffmpeg;
-    videoStatus.textContent = 'Đang tải FFmpeg...';
-    const instance = new FFmpeg();
-    const baseURL = 'https://esm.sh/@ffmpeg/core@0.12.6/dist/esm';
-    await instance.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
+    document.querySelectorAll('.p-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!pImg) return;
+        pushHistory();
+        const k = btn.dataset.preset;
+        elBright.value = 100; elContrast.value = 100; elSat.value = 100; elBlur.value = 0; elHue.value = 0; elVig.value = 0;
+        if (k === 'vivid') { elContrast.value = 120; elSat.value = 140; }
+        if (k === 'bw') { elSat.value = 0; elContrast.value = 115; }
+        if (k === 'warm') { elSat.value = 120; elHue.value = 345; elVig.value = 20; }
+        if (k === 'cool') { elContrast.value = 110; elSat.value = 85; elHue.value = 195; }
+        renderPhoto();
+      });
     });
-    ffmpeg = instance;
-    return ffmpeg;
-  }
 
-  exportVideoBtn.addEventListener('click', async () => {
-    if (!selectedFile) {
-      videoStatus.textContent = 'Vui lòng chọn video trước.';
-      return;
-    }
-    const start = parseFloat(startSecEl.value) || 0;
-    const end = parseFloat(endSecEl.value) || 0;
-    const speed = parseFloat(speedEl.value) || 1;
-    const rotate = parseInt(document.getElementById('videoRotate').value, 10) || 0;
-    const mute = document.getElementById('muteVideo').checked;
-    const filterChoice = document.getElementById('videoFilter').value;
-    const overlayText = document.getElementById('videoText').value.trim();
-    const textPos = document.getElementById('videoTextPos').value;
+    [elBright, elContrast, elSat, elBlur, elHue, elVig].forEach(i => i.addEventListener('input', renderPhoto));
+    document.getElementById('pRotL').onclick = () => { if (!pImg) return; pushHistory(); pAngle = (pAngle - 90 + 360) % 360; renderPhoto(); };
+    document.getElementById('pRotR').onclick = () => { if (!pImg) return; pushHistory(); pAngle = (pAngle + 90) % 360; renderPhoto(); };
+    document.getElementById('pFlipH').onclick = () => { if (!pImg) return; pushHistory(); pFlipX *= -1; renderPhoto(); };
+    document.getElementById('pFlipV').onclick = () => { if (!pImg) return; pushHistory(); pFlipY *= -1; renderPhoto(); };
 
-    if (end <= start) {
-      videoStatus.textContent = 'Thời gian kết thúc phải lớn hơn bắt đầu.';
-      return;
-    }
-
-    exportVideoBtn.disabled = true;
-    try {
-      const ff = await ensureFFmpeg();
-      videoStatus.textContent = 'Đang xử lý video...';
-
-      await ff.writeFile('input.mp4', await fetchFile(selectedFile));
-
-      const vfList = [];
-      if (rotate === 90) vfList.push('transpose=1');
-      if (rotate === 180) vfList.push('transpose=1,transpose=1');
-      if (rotate === 270) vfList.push('transpose=2');
-      if (speed !== 1) vfList.push(`setpts=${(1 / speed).toFixed(4)}*PTS`);
-      if (filterChoice !== 'none') vfList.push(filterChoice);
-      if (overlayText) {
-        const safeText = overlayText.replace(/:/g, '\\:').replace(/'/g, "\\'");
-        const yExpr = textPos === 'top' ? '20' : 'h-th-24';
-        vfList.push(`drawtext=text='${safeText}':x=(w-tw)/2:y=${yExpr}:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=6`);
+    document.getElementById('pUndo').onclick = () => {
+      const prev = pHistory.pop();
+      if (prev) applyState(prev);
+    };
+    document.getElementById('pReset').onclick = () => {
+      if (pHistory.length > 0) {
+        const first = pHistory[0];
+        pHistory = [];
+        applyState(first);
       }
+    };
 
-      const args = ['-ss', String(start), '-to', String(end), '-i', 'input.mp4'];
-      if (vfList.length > 0) args.push('-vf', vfList.join(','));
-      args.push('-c:v', 'libx264', '-preset', 'ultrafast');
+    document.getElementById('pAddText').onclick = () => {
+      const txt = document.getElementById('pText').value.trim();
+      if (!txt || !pImg) return;
+      pushHistory();
+      pLayers.push({
+        type: 'text',
+        content: txt,
+        size: parseInt(document.getElementById('pTextSize').value, 10) || 32,
+        color: document.getElementById('pTextColor').value,
+        hasBox: document.getElementById('pTextBox').checked,
+        x: 35,
+        y: 35 + pLayers.length * 42
+      });
+      renderPhoto();
+    };
 
-      if (mute) {
-        args.push('-an');
-      } else if (speed !== 1) {
-        const tempo = speed === 0.5 ? 'atempo=0.5' : speed === 1.5 ? 'atempo=1.5' : 'atempo=2.0';
-        args.push('-af', tempo, '-c:a', 'aac');
-      } else {
-        args.push('-c:a', 'aac');
+    document.querySelectorAll('.p-sticker').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!pImg) return;
+        pushHistory();
+        pLayers.push({ type: 'sticker', content: btn.dataset.s, size: 56, x: 60 + pLayers.length * 24, y: 60 });
+        renderPhoto();
+      });
+    });
+
+    // Kéo thả chữ/nhãn & khung cắt
+    let dragLayer = null, offset = { x: 0, y: 0 }, dragCrop = false, cropOff = { x: 0, y: 0 };
+
+    function toCanvas(cx, cy) {
+      const r = pCanvas.getBoundingClientRect();
+      return { x: (cx - r.left) * (pCanvas.width / r.width), y: (cy - r.top) * (pCanvas.height / r.height) };
+    }
+
+    pCanvas.addEventListener('mousedown', e => {
+      if (!pImg || cropOn) return;
+      const pt = toCanvas(e.clientX, e.clientY);
+      for (let i = pLayers.length - 1; i >= 0; i--) {
+        const l = pLayers[i];
+        pCtx.font = `bold ${l.size}px sans-serif`;
+        const w = Math.max(40, pCtx.measureText(l.content).width);
+        const h = l.size * 1.2;
+        if (pt.x >= l.x - 8 && pt.x <= l.x + w + 8 && pt.y >= l.y - 6 && pt.y <= l.y + h) {
+          pushHistory();
+          dragLayer = l;
+          offset = { x: pt.x - l.x, y: pt.y - l.y };
+          break;
+        }
       }
+    });
 
-      args.push('output.mp4');
-      await ff.exec(args);
+    function syncCrop() {
+      cropBox.style.left = cropRect.x + 'px';
+      cropBox.style.top = cropRect.y + 'px';
+      cropBox.style.width = cropRect.w + 'px';
+      cropBox.style.height = cropRect.h + 'px';
+    }
 
-      const data = await ff.readFile('output.mp4');
-      const url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
+    elRatio.addEventListener('change', () => {
+      const val = elRatio.value;
+      if (val === 'free') return;
+      const [rw, rh] = val.split(':').map(Number);
+      cropRect.h = Math.round(cropRect.w * (rh / rw));
+      syncCrop();
+    });
 
+    document.getElementById('pToggleCrop').onclick = () => {
+      if (!pImg) return;
+      cropOn = !cropOn;
+      cropBox.style.display = cropOn ? 'block' : 'none';
+      syncCrop();
+    };
+
+    cropBox.addEventListener('mousedown', e => {
+      dragCrop = true;
+      cropOff = { x: e.clientX - cropRect.x, y: e.clientY - cropRect.y };
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (dragLayer) {
+        const pt = toCanvas(e.clientX, e.clientY);
+        dragLayer.x = pt.x - offset.x;
+        dragLayer.y = pt.y - offset.y;
+        renderPhoto();
+        return;
+      }
+      if (dragCrop) {
+        cropRect.x = Math.max(0, e.clientX - cropOff.x);
+        cropRect.y = Math.max(0, e.clientY - cropOff.y);
+        syncCrop();
+      }
+    });
+
+    window.addEventListener('mouseup', () => { dragLayer = null; dragCrop = false; });
+
+    document.getElementById('pApplyCrop').onclick = () => {
+      if (!pImg || !cropOn) return;
+      const cR = pCanvas.getBoundingClientRect();
+      const sR = cropBox.getBoundingClientRect();
+      const sx = Math.max(0, (sR.left - cR.left) * (pCanvas.width / cR.width));
+      const sy = Math.max(0, (sR.top - cR.top) * (pCanvas.height / cR.height));
+      const sw = Math.min(pCanvas.width - sx, sR.width * (pCanvas.width / cR.width));
+      const sh = Math.min(pCanvas.height - sy, sR.height * (pCanvas.height / cR.height));
+      if (sw < 5 || sh < 5) return;
+
+      pushHistory();
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      tmp.getContext('2d').drawImage(pCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      const ni = new Image();
+      ni.onload = () => {
+        pImg = ni;
+        pAngle = 0; pFlipX = 1; pFlipY = 1; pLayers = [];
+        elBright.value = 100; elContrast.value = 100; elSat.value = 100;
+        elBlur.value = 0; elHue.value = 0; elVig.value = 0;
+        cropOn = false; cropBox.style.display = 'none';
+        renderPhoto();
+        photoStatus.textContent = `Đã cắt còn ${ni.width}x${ni.height}`;
+      };
+      ni.src = tmp.toDataURL('image/png');
+    };
+
+    document.getElementById('pExport').onclick = () => {
+      if (!pImg) return;
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'edited-video.mp4';
+      a.download = 'capcut-photo.png';
+      a.href = pCanvas.toDataURL('image/png');
       a.click();
-      videoStatus.textContent = 'Xuất video hoàn tất.';
-    } catch (err) {
-      videoStatus.textContent = 'Không xử lý được video trên môi trường này: ' + (err?.message || err);
-    } finally {
-      exportVideoBtn.disabled = false;
+    };
+  </script>
+
+  <script type="module">
+    import { FFmpeg } from 'https://esm.sh/@ffmpeg/ffmpeg@0.12.10';
+    import { fetchFile, toBlobURL } from 'https://esm.sh/@ffmpeg/util@0.12.1';
+
+    const vClipInput = document.getElementById('vClipInput');
+    const vAudioInput = document.getElementById('vAudioInput');
+    const vPlayer = document.getElementById('vPlayer');
+    const vClipList = document.getElementById('vClipList');
+    const vStatus = document.getElementById('vStatus');
+    const vAudioInfo = document.getElementById('vAudioInfo');
+
+    const vStart = document.getElementById('vStart');
+    const vEnd = document.getElementById('vEnd');
+    const vSpeed = document.getElementById('vSpeed');
+    const vRotate = document.getElementById('vRotate');
+    const vMute = document.getElementById('vMute');
+    const vFilter = document.getElementById('vFilter');
+    const vText = document.getElementById('vText');
+    const vTextPos = document.getElementById('vTextPos');
+    const vAspect = document.getElementById('vAspect');
+
+    let clips = []; // { id, name, file, url, start, end, duration }
+    let selectedIdx = -1;
+    let bgmFile = null;
+    let ffmpeg = null;
+
+    function renderClips() {
+      vClipList.innerHTML = '';
+      clips.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'clip-card' + (idx === selectedIdx ? ' selected' : '');
+        div.innerHTML = `
+          <div><strong>#${idx + 1} ${c.name}</strong></div>
+          <div class="clip-meta">${c.start.toFixed(1)}s → ${c.end.toFixed(1)}s</div>
+        `;
+        div.onclick = () => selectClip(idx);
+        vClipList.appendChild(div);
+      });
     }
-  });
-</script>
+
+    function selectClip(idx) {
+      if (idx < 0 || idx >= clips.length) return;
+      selectedIdx = idx;
+      const c = clips[idx];
+      vPlayer.src = c.url;
+      vStart.value = c.start.toFixed(1);
+      vEnd.value = c.end.toFixed(1);
+      renderClips();
+    }
+
+    vClipInput.addEventListener('change', e => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.src = url;
+        probe.onloadedmetadata = () => {
+          const dur = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 5;
+          clips.push({
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+            name: file.name,
+            file,
+            url,
+            start: 0,
+            end: dur,
+            duration: dur
+          });
+          if (selectedIdx === -1) selectClip(0);
+          else renderClips();
+          vStatus.textContent = `Tổng ${clips.length} clip trong Timeline.`;
+        };
+      });
+    });
+
+    vAudioInput.addEventListener('change', e => {
+      bgmFile = e.target.files[0] || null;
+      vAudioInfo.textContent = bgmFile ? `Nhạc nền: ${bgmFile.name}` : 'Nhạc nền: Chưa chọn';
+    });
+
+    function syncSelectedTimes() {
+      if (selectedIdx < 0 || !clips[selectedIdx]) return;
+      const s = Math.max(0, parseFloat(vStart.value) || 0);
+      const e = Math.max(s + 0.1, parseFloat(vEnd.value) || s + 1);
+      clips[selectedIdx].start = s;
+      clips[selectedIdx].end = Math.min(clips[selectedIdx].duration, e);
+      renderClips();
+    }
+    vStart.addEventListener('change', syncSelectedTimes);
+    vEnd.addEventListener('change', syncSelectedTimes);
+
+    document.getElementById('vMarkStart').onclick = () => {
+      vStart.value = vPlayer.currentTime.toFixed(1);
+      syncSelectedTimes();
+    };
+    document.getElementById('vMarkEnd').onclick = () => {
+      vEnd.value = Math.max(0.1, vPlayer.currentTime).toFixed(1);
+      syncSelectedTimes();
+    };
+
+    document.getElementById('vSplitClip').onclick = () => {
+      if (selectedIdx < 0) return;
+      const cur = clips[selectedIdx];
+      const t = vPlayer.currentTime;
+      if (t <= cur.start + 0.2 || t >= cur.end - 0.2) {
+        vStatus.textContent = 'Hãy đặt con trỏ phát nằm giữa đoạn clip để tách.';
+        return;
+      }
+      const secondPart = { ...cur, id: String(Math.random()), start: t, end: cur.end };
+      cur.end = t;
+      clips.splice(selectedIdx + 1, 0, secondPart);
+      renderClips();
+      vStatus.textContent = 'Đã tách clip thành 2 đoạn.';
+    };
+
+    document.getElementById('vMoveLeft').onclick = () => {
+      if (selectedIdx > 0) {
+        [clips[selectedIdx - 1], clips[selectedIdx]] = [clips[selectedIdx], clips[selectedIdx - 1]];
+        selectedIdx--;
+        renderClips();
+      }
+    };
+    document.getElementById('vMoveRight').onclick = () => {
+      if (selectedIdx >= 0 && selectedIdx < clips.length - 1) {
+        [clips[selectedIdx + 1], clips[selectedIdx]] = [clips[selectedIdx], clips[selectedIdx + 1]];
+        selectedIdx++;
+        renderClips();
+      }
+    };
+    document.getElementById('vDelClip').onclick = () => {
+      if (selectedIdx < 0) return;
+      clips.splice(selectedIdx, 1);
+      selectedIdx = clips.length ? Math.min(selectedIdx, clips.length - 1) : -1;
+      if (selectedIdx >= 0) selectClip(selectedIdx);
+      else { vPlayer.removeAttribute('src'); renderClips(); }
+    };
+
+    vSpeed.addEventListener('change', () => {
+      vPlayer.playbackRate = parseFloat(vSpeed.value) || 1;
+    });
+
+    async function ensureFFmpeg() {
+      if (ffmpeg) return ffmpeg;
+      vStatus.textContent = 'Đang tải bộ xử lý FFmpeg...';
+      const inst = new FFmpeg();
+      const base = 'https://esm.sh/@ffmpeg/core@0.12.6/dist/esm';
+      await inst.load({
+        coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm')
+      });
+      ffmpeg = inst;
+      return ffmpeg;
+    }
+
+    document.getElementById('vExport').addEventListener('click', async () => {
+      if (!clips.length) {
+        vStatus.textContent = 'Vui lòng thêm ít nhất 1 clip vào Timeline.';
+        return;
+      }
+      const btn = document.getElementById('vExport');
+      btn.disabled = true;
+      try {
+        const ff = await ensureFFmpeg();
+        const speed = parseFloat(vSpeed.value) || 1;
+        const rot = parseInt(vRotate.value, 10) || 0;
+        const mute = vMute.checked;
+        const flt = vFilter.value;
+        const txt = vText.value.trim();
+        const pos = vTextPos.value;
+        const aspect = vAspect.value;
+
+        const vfParts = [];
+        if (rot === 90) vfParts.push('transpose=1');
+        if (rot === 180) vfParts.push('transpose=1,transpose=1');
+        if (rot === 270) vfParts.push('transpose=2');
+        if (speed !== 1) vfParts.push(`setpts=${(1 / speed).toFixed(4)}*PTS`);
+        if (flt !== 'none') vfParts.push(flt);
+        if (aspect === '9:16') vfParts.push('scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:black');
+        if (aspect === '1:1') vfParts.push('scale=1080:1080:force_original_aspect_ratio=decrease,pad=1080:1080:(ow-iw)/2:(oh-ih)/2:black');
+        if (aspect === '16:9') vfParts.push('scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black');
+        if (txt) {
+          const safe = txt.replace(/:/g, '\:').replace(/'/g, "\'");
+          const yVal = pos === 'top' ? '28' : pos === 'center' ? '(h-th)/2' : 'h-th-28';
+          vfParts.push(`drawtext=text='${safe}':x=(w-tw)/2:y=${yVal}:fontsize=28:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=8`);
+        }
+
+        const segNames = [];
+        for (let i = 0; i < clips.length; i++) {
+          vStatus.textContent = `Đang xử lý clip ${i + 1}/${clips.length}...`;
+          const c = clips[i];
+          const inName = `in_${i}.mp4`;
+          const outSeg = `seg_${i}.mp4`;
+          await ff.writeFile(inName, await fetchFile(c.file));
+
+          const args = ['-ss', String(c.start), '-to', String(c.end), '-i', inName];
+          if (vfParts.length) args.push('-vf', vfParts.join(','));
+          args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-r', '30');
+
+          if (mute) {
+            args.push('-an');
+          } else if (speed !== 1) {
+            args.push('-af', `atempo=${speed}`, '-c:a', 'aac');
+          } else {
+            args.push('-c:a', 'aac');
+          }
+
+          args.push(outSeg);
+          await ff.exec(args);
+          segNames.push(outSeg);
+        }
+
+        vStatus.textContent = 'Đang ghép các clip trên Timeline...';
+        const concatList = segNames.map(n => `file '${n}'`).join('
+');
+        await ff.writeFile('list.txt', new TextEncoder().encode(concatList));
+        await ff.exec(['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', 'merged.mp4']);
+
+        let finalName = 'merged.mp4';
+        if (bgmFile) {
+          vStatus.textContent = 'Đang lồng nhạc nền...';
+          await ff.writeFile('bgm.mp3', await fetchFile(bgmFile));
+          await ff.exec([
+            '-i', 'merged.mp4',
+            '-stream_loop', '-1', '-i', 'bgm.mp3',
+            '-shortest',
+            '-c:v', 'copy',
+            '-c:a', 'aac',
+            'final.mp4'
+          ]);
+          finalName = 'final.mp4';
+        }
+
+        const outData = await ff.readFile(finalName);
+        const url = URL.createObjectURL(new Blob([outData.buffer], { type: 'video/mp4' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'capcut-video.mp4';
+        a.click();
+        vStatus.textContent = 'Xuất video hoàn tất!';
+      } catch (err) {
+        vStatus.textContent = 'Lỗi xử lý video: ' + (err?.message || err);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
