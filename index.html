@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CapCut-Style Pro Studio (Per-Second Edit & Full Tools)</title>
+  <title>CapCut-Style Pro Studio v8 (Zoom + Per-Second Edit + 1000+ Presets & Tools)</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -57,7 +57,7 @@
       flex-direction: column;
       gap: 10px;
       padding: 10px;
-      max-width: 1460px;
+      max-width: 1480px;
       width: 100%;
       margin: 0 auto;
     }
@@ -65,9 +65,9 @@
 
     .top-grid {
       display: grid;
-      grid-template-columns: minmax(320px, 1fr) 410px;
+      grid-template-columns: minmax(320px, 1fr) 435px;
       gap: 10px;
-      min-height: 440px;
+      min-height: 450px;
     }
     @media (max-width: 980px) {
       .top-grid { grid-template-columns: 1fr; }
@@ -84,16 +84,43 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
-      min-height: 320px;
+      min-height: 330px;
+    }
+    .stage-wrap {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      min-height: 290px;
+      background: #06070a;
+      border-radius: 8px;
     }
     canvas, video {
       max-width: 100%;
       max-height: 410px;
       border-radius: 6px;
-      background: #06070a;
+      transform-origin: center center;
     }
     #photoCanvas { touch-action: none; cursor: grab; }
     #photoCanvas:active { cursor: grabbing; }
+
+    .zoom-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+    }
 
     .inspector {
       background: var(--panel);
@@ -103,7 +130,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 575px;
+      max-height: 600px;
       overflow-y: auto;
     }
     .subtabs {
@@ -159,6 +186,45 @@
     button.cyan { background: #0891b2; border-color: #22d3ee; font-weight: 600; }
     button.danger { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fca5a5; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 1000+ FX Library UI */
+    .fx-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .fx-item {
+      padding: 6px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .fx-item.active {
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .fx-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; color: var(--muted); }
 
     .timeline-dock {
       background: var(--panel);
@@ -228,13 +294,6 @@
       background: rgba(34, 211, 238, 0.18);
       border-left: 2px solid var(--ok);
       border-right: 2px solid var(--warn);
-      pointer-events: none;
-    }
-    .marker-pin {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 2px;
-      background: var(--warn);
       pointer-events: none;
     }
     .playhead-line {
@@ -340,8 +399,8 @@
     .status { font-size: 12px; color: var(--muted); line-height: 1.4; }
     .pip-badge {
       position: absolute;
-      top: 18px;
-      right: 18px;
+      top: 14px;
+      right: 14px;
       background: rgba(0,0,0,0.65);
       border: 1px solid var(--accent);
       color: var(--accent);
@@ -355,8 +414,8 @@
 <body>
   <header>
     <div class="brand">
-      <span>CapCut-Style Pro Studio</span>
-      <span class="badge">Per-Second Edit & Full Tools</span>
+      <span>CapCut-Style Pro Studio v8</span>
+      <span class="badge">Zoom • Per-Second • 1,020+ FX</span>
     </div>
     <div class="tabs">
       <button class="tab-btn active" data-tab="photo">Chỉnh ảnh</button>
@@ -368,8 +427,20 @@
   <main id="tab-photo" class="workspace active">
     <div class="top-grid">
       <div class="player-box" id="photoBox">
-        <canvas id="photoCanvas"></canvas>
-        <div id="cropBox" class="crop-box"></div>
+        <div class="stage-wrap" id="photoStage">
+          <canvas id="photoCanvas"></canvas>
+          <div id="cropBox" class="crop-box"></div>
+        </div>
+        <div class="zoom-bar">
+          <div class="row">
+            <button id="pZoomOut">- Thu nhỏ</button>
+            <strong id="pZoomLabel">100%</strong>
+            <button id="pZoomIn">+ Phóng to</button>
+            <button id="pZoomReset">100%</button>
+            <button id="pZoomFit">Vừa khung</button>
+          </div>
+          <span class="status">Cuộn chuột hoặc dùng nút +/- để phóng to thu nhỏ</span>
+        </div>
       </div>
 
       <aside class="inspector">
@@ -391,8 +462,8 @@
         <div class="subtabs" data-group="photo">
           <button class="subtab-btn active" data-pane="p-crop">Cắt & Khung</button>
           <button class="subtab-btn" data-pane="p-color">Màu & Bộ lọc</button>
-          <button class="subtab-btn" data-pane="p-draw">Bút vẽ & Mosaic</button>
-          <button class="subtab-btn" data-pane="p-layer">Chữ & Sticker & Ảnh lồng</button>
+          <button class="subtab-btn" data-pane="p-fx">1020+ Hiệu ứng</button>
+          <button class="subtab-btn" data-pane="p-draw">Bút vẽ & Chữ</button>
         </div>
 
         <div id="p-crop" class="subpane active">
@@ -437,13 +508,28 @@
           <input type="range" id="pHue" min="0" max="360" value="0" />
           <label><span>Tối góc (Vignette)</span><span id="vVig">0%</span></label>
           <input type="range" id="pVig" min="0" max="100" value="0" />
-          <div class="row">
-            <button class="p-preset" data-preset="normal">Gốc</button>
-            <button class="p-preset" data-preset="vivid">Rực rỡ</button>
-            <button class="p-preset" data-preset="bw">Trắng đen</button>
-            <button class="p-preset" data-preset="warm">Ấm áp</button>
-            <button class="p-preset" data-preset="cool">Lạnh / Film</button>
-            <button class="p-preset" data-preset="vintage">Cổ điển</button>
+        </div>
+
+        <!-- 1,020+ PRESETS FOR PHOTO -->
+        <div id="p-fx" class="subpane">
+          <div class="fx-box">
+            <div class="sec-title">Thư viện 1,020+ Preset & Hiệu ứng Ảnh</div>
+            <div class="row">
+              <select id="pFxCat" style="width:130px">
+                <option value="all">Tất cả (1,020)</option>
+                <option value="color">Màu & Film (340)</option>
+                <option value="tone">Ánh sáng & Tương phản (340)</option>
+                <option value="mood">Không khí & Vignette (340)</option>
+              </select>
+              <input type="text" id="pFxSearch" placeholder="Tìm preset (vd: FX-015, Film, Warm)..." style="flex:1" />
+            </div>
+            <div class="row">
+              <input type="number" id="pFxJump" min="1" max="1020" placeholder="Số 1..1020" style="width:96px" />
+              <button id="pFxJumpBtn" class="primary">Áp dụng số</button>
+              <button id="pFxClear">Bỏ preset</button>
+            </div>
+            <div class="fx-grid" id="pFxGrid"></div>
+            <div class="status" id="pFxActiveInfo">Đang chọn: Mặc định</div>
           </div>
         </div>
 
@@ -456,19 +542,12 @@
             </select>
             <input type="color" id="pBrushColor" value="#22d3ee" style="width:42px;height:30px;padding:1px" />
             <input type="number" id="pBrushSize" value="18" min="4" max="100" style="width:68px" />
+            <button id="pClearStrokes">Xóa nét</button>
           </div>
-          <div class="row">
-            <button id="pClearStrokes">Xóa nét vẽ</button>
-          </div>
-          <div class="status">Bật chế độ Bút vẽ hoặc Che mờ rồi tô trực tiếp lên ảnh.</div>
-        </div>
-
-        <div id="p-layer" class="subpane">
           <input type="text" id="pText" placeholder="Nhập nội dung chữ..." />
           <div class="row">
             <input type="number" id="pTextSize" value="38" min="12" max="200" style="width:68px" />
             <input type="color" id="pTextColor" value="#ffffff" style="width:38px;height:28px;padding:1px" />
-            <input type="color" id="pTextStroke" value="#000000" style="width:38px;height:28px;padding:1px" />
             <label style="gap:4px"><input type="checkbox" id="pTextBox" checked /> Nền</label>
             <button id="pAddText" class="primary">+ Chữ</button>
           </div>
@@ -481,10 +560,8 @@
             <button class="p-sticker" data-s="⭐">⭐</button>
             <button class="p-sticker" data-s="💯">💯</button>
           </div>
-          <label>Thêm ảnh lồng (Overlay / Logo / Sticker ảnh)</label>
           <input type="file" id="pOverlayInput" accept="image/*" />
           <div class="row">
-            <button id="pLayerUp">Đưa lên trên</button>
             <button id="pLayerBigger">+ To hơn</button>
             <button id="pLayerSmaller">- Nhỏ lại</button>
             <button id="pDelLayer" class="danger">Xóa lớp</button>
@@ -496,12 +573,23 @@
     </div>
   </main>
 
-  <!-- ================= VIDEO STUDIO (PER-SECOND EDIT + FULL TOOLS) ================= -->
+  <!-- ================= VIDEO STUDIO (ZOOM + PER-SECOND EDIT + 1020+ FX) ================= -->
   <main id="tab-video" class="workspace">
     <div class="top-grid">
       <div class="player-box">
-        <video id="vPlayer" playsinline controls></video>
-        <div class="pip-badge" id="vPipBadge">PIP: Đã bật</div>
+        <div class="stage-wrap" id="videoStage">
+          <video id="vPlayer" playsinline controls></video>
+          <div class="pip-badge" id="vPipBadge">PIP: Đã bật</div>
+        </div>
+        <div class="zoom-bar">
+          <div class="row">
+            <button id="vZoomOut">- Thu nhỏ</button>
+            <strong id="vZoomLabel">100%</strong>
+            <button id="vZoomIn">+ Phóng to</button>
+            <button id="vZoomReset">100%</button>
+          </div>
+          <span class="status">Phóng to / thu nhỏ khung xem trước (25% – 400%)</span>
+        </div>
       </div>
 
       <aside class="inspector">
@@ -517,17 +605,17 @@
         <div class="subtabs" data-group="video">
           <button class="subtab-btn active" data-pane="v-sec">Edit từng giây</button>
           <button class="subtab-btn" data-pane="v-edit">Cắt & Tốc độ & Xoay</button>
-          <button class="subtab-btn" data-pane="v-color">Màu & Hiệu ứng</button>
+          <button class="subtab-btn" data-pane="v-fx">1020+ Hiệu ứng</button>
           <button class="subtab-btn" data-pane="v-pip">Chữ & PIP & Nhạc</button>
         </div>
 
-        <!-- V0: EDIT TỪNG GIÂY (PER-SECOND EDITOR) -->
+        <!-- V0: EDIT TỪNG GIÂY -->
         <div id="v-sec" class="subpane active">
           <div class="sec-title">Thao tác trên giây đang chọn (<span id="vCurSecLabel">0s</span>)</div>
           <div class="row">
-            <button id="vSecToggleCut" class="danger">Xóa / Khôi phục giây này</button>
-            <button id="vSecMark">Gắn mốc (Marker)</button>
-            <button id="vSecSnapFrame" class="primary">Chụp ảnh khung giây này</button>
+            <button id="vSecToggleCut" class="danger">Xóa / Khôi phục giây</button>
+            <button id="vSecMark">Gắn mốc</button>
+            <button id="vSecSnapFrame" class="primary">Chụp khung giây này</button>
           </div>
           <label><span>Tốc độ riêng cho giây này</span><span id="vSecSpeedVal">1.0x</span></label>
           <select id="vSecSpeed">
@@ -542,7 +630,7 @@
             <button id="vSecSaveNote" class="primary">Lưu ghi chú giây</button>
             <button id="vSecClearAllCuts">Bỏ tất cả giây bị xóa</button>
           </div>
-          <div class="status" id="vSecInfo">Bấm vào từng ô giây bên dưới thanh tua để xem, xóa giây rác, gắn mốc hoặc thêm ghi chú riêng cho từng giây.</div>
+          <div class="status" id="vSecInfo">Bấm từng ô giây bên dưới để cắt bỏ giây rác, chỉnh tốc độ hoặc thêm phụ đề riêng.</div>
         </div>
 
         <!-- V1: Cắt, Tốc độ, Xoay, Chuyển cảnh -->
@@ -579,25 +667,35 @@
             <option value="zoom">Phóng to nhẹ (Zoom In)</option>
             <option value="flash">Chớp sáng (Flash White)</option>
           </select>
-        </div>
-
-        <!-- V2: Bộ lọc & Điều chỉnh màu -->
-        <div id="v-color" class="subpane">
-          <select id="vFilter">
-            <option value="none">Bộ lọc: Gốc</option>
-            <option value="vivid">Rực rỡ (Vivid)</option>
-            <option value="bw">Trắng đen (B&W)</option>
-            <option value="sepia">Cổ điển (Sepia)</option>
-            <option value="cinema">Điện ảnh (Cinema)</option>
-            <option value="cool">Tông lạnh (Cool)</option>
-            <option value="warm">Tông ấm (Warm)</option>
-          </select>
           <label><span>Độ sáng</span><span id="vvBright">100%</span></label>
           <input type="range" id="vBright" min="30" max="180" value="100" />
           <label><span>Tương phản</span><span id="vvContrast">100%</span></label>
           <input type="range" id="vContrast" min="30" max="180" value="100" />
           <label><span>Bão hòa màu</span><span id="vvSat">100%</span></label>
           <input type="range" id="vSat" min="0" max="200" value="100" />
+        </div>
+
+        <!-- V2: 1,020+ VIDEO FX PRESETS -->
+        <div id="v-fx" class="subpane">
+          <div class="fx-box">
+            <div class="sec-title">Thư viện 1,020+ Preset & Hiệu ứng Video</div>
+            <div class="row">
+              <select id="vFxCat" style="width:130px">
+                <option value="all">Tất cả (1,020)</option>
+                <option value="cinema">Điện ảnh & Film (340)</option>
+                <option value="retro">Retro & Màu sắc (340)</option>
+                <option value="dramatic">Tương phản & Tối góc (340)</option>
+              </select>
+              <input type="text" id="vFxSearch" placeholder="Tìm preset (vd: VFX-024, Cinema)..." style="flex:1" />
+            </div>
+            <div class="row">
+              <input type="number" id="vFxJump" min="1" max="1020" placeholder="Số 1..1020" style="width:96px" />
+              <button id="vFxJumpBtn" class="primary">Áp dụng số</button>
+              <button id="vFxClear">Bỏ preset</button>
+            </div>
+            <div class="fx-grid" id="vFxGrid"></div>
+            <div class="status" id="vFxActiveInfo">Đang chọn: Mặc định</div>
+          </div>
           <label><span>Tối góc (Vignette)</span><span id="vvVig">0%</span></label>
           <input type="range" id="vVig" min="0" max="100" value="0" />
         </div>
@@ -680,7 +778,6 @@
           </div>
         </div>
 
-        <!-- DẢI Ô CHỌN TỪNG GIÂY (0s, 1s, 2s...) -->
         <div class="sec-strip" id="vSecStrip" title="Bấm vào từng giây để nhảy và chỉnh sửa riêng"></div>
       </div>
 
@@ -723,8 +820,80 @@
       });
     });
 
-    // ================= PHOTO EDITOR =================
+    // ================= 1,020+ PRESET GENERATOR (340 x 3 categories = 1,020 presets) =================
+    function buildPresets(prefix) {
+      const list = [];
+      const cats = prefix === 'PFX'
+        ? [
+            { id: 'color', label: 'Màu & Film' },
+            { id: 'tone', label: 'Ánh sáng' },
+            { id: 'mood', label: 'Không khí' }
+          ]
+        : [
+            { id: 'cinema', label: 'Điện ảnh' },
+            { id: 'retro', label: 'Retro' },
+            { id: 'dramatic', label: 'Tương phản' }
+          ];
+      const names = ['Film', 'Vivid', 'Crisp', 'Soft', 'Warm', 'Cool', 'Gold', 'Aqua', 'Rose', 'Moody', 'Clean', 'Punch'];
+
+      let idx = 1;
+      cats.forEach((cat, cIdx) => {
+        for (let i = 0; i < 340; i++) {
+          const code = `${prefix}-${String(idx).padStart(4, '0')}`;
+          const baseName = names[(i + cIdx * 3) % names.length];
+          const step = ((i % 17) - 8) * 3;
+          const b = 100 + Math.round(step * 0.8);
+          const c = 100 + step;
+          const s = 100 + ((i % 19) - 9) * 5;
+          const h = (i * 11 + cIdx * 45) % 360;
+          const vig = cat.id === 'mood' || cat.id === 'dramatic' ? Math.min(75, 10 + (i % 65)) : (i % 20);
+          list.push({
+            id: idx,
+            code,
+            cat: cat.id,
+            name: `${baseName} #${i + 1}`,
+            b, c, s, h, vig,
+            css: `brightness(${b}%) contrast(${c}%) saturate(${s}%) hue-rotate(${h}deg)`
+          });
+          idx++;
+        }
+      });
+      return list;
+    }
+
+    const PHOTO_PRESETS = buildPresets('PFX');
+    const VIDEO_PRESETS = buildPresets('VFX');
+
+    // ================= ZOOM CONTROLS (PHOTO & VIDEO) =================
+    let pZoom = 1, vZoom = 1;
     const pCanvas = document.getElementById('photoCanvas');
+    const vPlayer = document.getElementById('vPlayer');
+
+    function applyPhotoZoom() {
+      pCanvas.style.transform = `scale(${pZoom})`;
+      document.getElementById('pZoomLabel').textContent = `${Math.round(pZoom * 100)}%`;
+    }
+    function applyVideoZoom() {
+      vPlayer.style.transform = `scale(${vZoom}) rotate(${parseInt(document.getElementById('vRotate').value, 10) || 0}deg) scaleX(${document.getElementById('vFlipH').checked ? -1 : 1})`;
+      document.getElementById('vZoomLabel').textContent = `${Math.round(vZoom * 100)}%`;
+    }
+
+    document.getElementById('pZoomIn').onclick = () => { pZoom = Math.min(4, Number((pZoom + 0.25).toFixed(2))); applyPhotoZoom(); };
+    document.getElementById('pZoomOut').onclick = () => { pZoom = Math.max(0.25, Number((pZoom - 0.25).toFixed(2))); applyPhotoZoom(); };
+    document.getElementById('pZoomReset').onclick = () => { pZoom = 1; applyPhotoZoom(); };
+    document.getElementById('pZoomFit').onclick = () => { pZoom = 0.85; applyPhotoZoom(); };
+
+    document.getElementById('photoStage').addEventListener('wheel', e => {
+      e.preventDefault();
+      pZoom = Math.min(4, Math.max(0.25, Number((pZoom + (e.deltaY < 0 ? 0.15 : -0.15)).toFixed(2))));
+      applyPhotoZoom();
+    }, { passive: false });
+
+    document.getElementById('vZoomIn').onclick = () => { vZoom = Math.min(4, Number((vZoom + 0.25).toFixed(2))); applyVideoZoom(); };
+    document.getElementById('vZoomOut').onclick = () => { vZoom = Math.max(0.25, Number((vZoom - 0.25).toFixed(2))); applyVideoZoom(); };
+    document.getElementById('vZoomReset').onclick = () => { vZoom = 1; applyVideoZoom(); };
+
+    // ================= PHOTO EDITOR =================
     const pCtx = pCanvas.getContext('2d');
     const cropBox = document.getElementById('cropBox');
     const photoStatus = document.getElementById('photoStatus');
@@ -737,6 +906,7 @@
     let pHistory = [];
     let cropOn = false;
     let cropRect = { x: 40, y: 40, w: 180, h: 180 };
+    let activePhotoPreset = null;
 
     const elBright = document.getElementById('pBright');
     const elContrast = document.getElementById('pContrast');
@@ -751,6 +921,55 @@
     const elBrushMode = document.getElementById('pBrushMode');
     const elBrushColor = document.getElementById('pBrushColor');
     const elBrushSize = document.getElementById('pBrushSize');
+
+    function renderPhotoPresetGrid() {
+      const cat = document.getElementById('pFxCat').value;
+      const q = document.getElementById('pFxSearch').value.trim().toLowerCase();
+      const grid = document.getElementById('pFxGrid');
+      grid.innerHTML = '';
+      const filtered = PHOTO_PRESETS.filter(p => {
+        if (cat !== 'all' && p.cat !== cat) return false;
+        if (q && !p.code.toLowerCase().includes(q) && !p.name.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice(0, 90);
+
+      filtered.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fx-item' + (activePhotoPreset && activePhotoPreset.id === p.id ? ' active' : '');
+        btn.innerHTML = `<span class="fx-code">${p.code}</span><span>${p.name}</span>`;
+        btn.onclick = () => applyPhotoPreset(p);
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyPhotoPreset(p) {
+      if (!p) return;
+      activePhotoPreset = p;
+      elBright.value = p.b;
+      elContrast.value = p.c;
+      elSat.value = p.s;
+      elHue.value = p.h;
+      elVig.value = p.vig;
+      document.getElementById('pFxActiveInfo').textContent = `Đang chọn: ${p.code} (${p.name})`;
+      renderPhotoPresetGrid();
+      renderPhoto();
+    }
+
+    document.getElementById('pFxCat').onchange = renderPhotoPresetGrid;
+    document.getElementById('pFxSearch').oninput = renderPhotoPresetGrid;
+    document.getElementById('pFxJumpBtn').onclick = () => {
+      const n = parseInt(document.getElementById('pFxJump').value, 10);
+      if (n >= 1 && n <= PHOTO_PRESETS.length) applyPhotoPreset(PHOTO_PRESETS[n - 1]);
+    };
+    document.getElementById('pFxClear').onclick = () => {
+      activePhotoPreset = null;
+      elBright.value = 100; elContrast.value = 100; elSat.value = 100; elHue.value = 0; elVig.value = 0;
+      document.getElementById('pFxActiveInfo').textContent = 'Đang chọn: Mặc định';
+      renderPhotoPresetGrid();
+      renderPhoto();
+    };
+    renderPhotoPresetGrid();
 
     function pushHistory() {
       if (!pImg) return;
@@ -900,11 +1119,6 @@
             pCtx.fillStyle = 'rgba(0,0,0,0.6)';
             pCtx.fillRect(item.x - 8, item.y - 6, m.width + 16, item.size * 1.15 + 12);
           }
-          if (item.stroke) {
-            pCtx.lineWidth = Math.max(2, Math.round(item.size * 0.08));
-            pCtx.strokeStyle = item.stroke;
-            pCtx.strokeText(item.content, item.x, item.y);
-          }
           pCtx.fillStyle = item.color;
           pCtx.fillText(item.content, item.x, item.y);
         } else {
@@ -936,6 +1150,7 @@
           pImg = img;
           pAngle = 0; pFlipX = 1; pFlipY = 1; pLayers = []; pStrokes = []; pHistory = [];
           selectedLayerId = null;
+          pZoom = 1; applyPhotoZoom();
           elBright.value = 100; elContrast.value = 100; elSat.value = 100;
           elBlur.value = 0; elHue.value = 0; elVig.value = 0;
           elBorder.value = 0; elRadius.value = 0;
@@ -945,21 +1160,6 @@
         img.src = ev.target.result;
       };
       r.readAsDataURL(f);
-    });
-
-    document.querySelectorAll('.p-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (!pImg) return;
-        pushHistory();
-        const k = btn.dataset.preset;
-        elBright.value = 100; elContrast.value = 100; elSat.value = 100; elBlur.value = 0; elHue.value = 0; elVig.value = 0;
-        if (k === 'vivid') { elContrast.value = 122; elSat.value = 145; }
-        if (k === 'bw') { elSat.value = 0; elContrast.value = 118; }
-        if (k === 'warm') { elSat.value = 120; elHue.value = 345; elVig.value = 20; }
-        if (k === 'cool') { elContrast.value = 110; elSat.value = 85; elHue.value = 195; }
-        if (k === 'vintage') { elBright.value = 105; elContrast.value = 92; elSat.value = 72; elHue.value = 25; elVig.value = 35; }
-        renderPhoto();
-      });
     });
 
     [elBright, elContrast, elSat, elBlur, elHue, elVig, elBorder, elBorderColor, elRadius].forEach(i => {
@@ -985,12 +1185,8 @@
       const baseSize = Math.max(parseInt(document.getElementById('pTextSize').value, 10) || 38, Math.round(pCanvas.width * 0.045));
       const id = String(Date.now() + Math.random());
       pLayers.push({
-        id,
-        type: 'text',
-        content: txt,
-        size: baseSize,
+        id, type: 'text', content: txt, size: baseSize,
         color: document.getElementById('pTextColor').value,
-        stroke: document.getElementById('pTextStroke').value,
         hasBox: document.getElementById('pTextBox').checked,
         x: Math.round(pCanvas.width * 0.12),
         y: Math.round(pCanvas.height * 0.15) + pLayers.length * Math.round(baseSize * 1.25)
@@ -1007,10 +1203,7 @@
         const stickerSize = Math.max(58, Math.round(pCanvas.width * 0.095));
         const id = String(Date.now() + Math.random());
         pLayers.push({
-          id,
-          type: 'sticker',
-          content: btn.dataset.s,
-          size: stickerSize,
+          id, type: 'sticker', content: btn.dataset.s, size: stickerSize,
           x: Math.round(pCanvas.width * 0.25) + pLayers.length * 20,
           y: Math.round(pCanvas.height * 0.25)
         });
@@ -1040,14 +1233,6 @@
       r.readAsDataURL(f);
     });
 
-    document.getElementById('pLayerUp').onclick = () => {
-      const idx = pLayers.findIndex(l => l.id === selectedLayerId);
-      if (idx >= 0 && idx < pLayers.length - 1) {
-        pushHistory();
-        [pLayers[idx], pLayers[idx + 1]] = [pLayers[idx + 1], pLayers[idx]];
-        renderPhoto();
-      }
-    };
     document.getElementById('pLayerBigger').onclick = () => {
       const l = pLayers.find(x => x.id === selectedLayerId);
       if (!l) return;
@@ -1211,22 +1396,26 @@
 
     document.getElementById('pExport').onclick = () => {
       if (!pImg) return;
+      const prevZoom = pZoom;
+      pZoom = 1;
+      applyPhotoZoom();
       renderPhoto(false);
       const mime = document.getElementById('pExportFmt').value;
       const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
       const a = document.createElement('a');
-      a.download = `capcut-photo.${ext}`;
+      a.download = `capcut-photo-v8.${ext}`;
       a.href = pCanvas.toDataURL(mime, 0.92);
       a.click();
       renderPhoto(true);
+      pZoom = prevZoom;
+      applyPhotoZoom();
     };
 
-    // ================= VIDEO EDITOR + PER-SECOND EDIT + FULL TOOLS =================
+    // ================= VIDEO EDITOR + PER-SECOND EDIT + 1,020+ FX =================
     const vClipInput = document.getElementById('vClipInput');
     const vAudioInput = document.getElementById('vAudioInput');
     const vPipInput = document.getElementById('vPipInput');
     const vPipBadge = document.getElementById('vPipBadge');
-    const vPlayer = document.getElementById('vPlayer');
     const vClipList = document.getElementById('vClipList');
     const vStatus = document.getElementById('vStatus');
     const vAudioInfo = document.getElementById('vAudioInfo');
@@ -1237,7 +1426,6 @@
     const vRotate = document.getElementById('vRotate');
     const vFlipH = document.getElementById('vFlipH');
     const vTransition = document.getElementById('vTransition');
-    const vFilter = document.getElementById('vFilter');
     const vBright = document.getElementById('vBright');
     const vContrast = document.getElementById('vContrast');
     const vSat = document.getElementById('vSat');
@@ -1272,6 +1460,55 @@
     let activeSec = 0;
     let bgmFile = null;
     let pipImg = null;
+    let activeVideoPreset = null;
+
+    function renderVideoPresetGrid() {
+      const cat = document.getElementById('vFxCat').value;
+      const q = document.getElementById('vFxSearch').value.trim().toLowerCase();
+      const grid = document.getElementById('vFxGrid');
+      grid.innerHTML = '';
+      const filtered = VIDEO_PRESETS.filter(p => {
+        if (cat !== 'all' && p.cat !== cat) return false;
+        if (q && !p.code.toLowerCase().includes(q) && !p.name.toLowerCase().includes(q)) return false;
+        return true;
+      }).slice(0, 90);
+
+      filtered.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fx-item' + (activeVideoPreset && activeVideoPreset.id === p.id ? ' active' : '');
+        btn.innerHTML = `<span class="fx-code">${p.code}</span><span>${p.name}</span>`;
+        btn.onclick = () => applyVideoPreset(p);
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyVideoPreset(p) {
+      if (!p) return;
+      activeVideoPreset = p;
+      vBright.value = p.b;
+      vContrast.value = p.c;
+      vSat.value = p.s;
+      vVig.value = p.vig;
+      document.getElementById('vFxActiveInfo').textContent = `Đang chọn: ${p.code} (${p.name})`;
+      renderVideoPresetGrid();
+      applyPreviewStyle();
+    }
+
+    document.getElementById('vFxCat').onchange = renderVideoPresetGrid;
+    document.getElementById('vFxSearch').oninput = renderVideoPresetGrid;
+    document.getElementById('vFxJumpBtn').onclick = () => {
+      const n = parseInt(document.getElementById('vFxJump').value, 10);
+      if (n >= 1 && n <= VIDEO_PRESETS.length) applyVideoPreset(VIDEO_PRESETS[n - 1]);
+    };
+    document.getElementById('vFxClear').onclick = () => {
+      activeVideoPreset = null;
+      vBright.value = 100; vContrast.value = 100; vSat.value = 100; vVig.value = 0;
+      document.getElementById('vFxActiveInfo').textContent = 'Đang chọn: Mặc định';
+      renderVideoPresetGrid();
+      applyPreviewStyle();
+    };
+    renderVideoPresetGrid();
 
     function getActiveClip() {
       return selectedIdx >= 0 ? clips[selectedIdx] : null;
@@ -1496,26 +1733,18 @@
       document.getElementById('vvBgmVol').textContent = vBgmVol.value + '%';
 
       let base = `brightness(${vBright.value}%) contrast(${vContrast.value}%) saturate(${vSat.value}%)`;
-      const preset = vFilter.value;
-      if (preset === 'vivid') base += ' contrast(120%) saturate(130%)';
-      else if (preset === 'bw') base += ' grayscale(100%) contrast(115%)';
-      else if (preset === 'sepia') base += ' sepia(85%)';
-      else if (preset === 'cinema') base += ' contrast(128%) brightness(92%) saturate(82%)';
-      else if (preset === 'cool') base += ' hue-rotate(190deg) saturate(85%)';
-      else if (preset === 'warm') base += ' hue-rotate(345deg) saturate(120%)';
+      if (activeVideoPreset) base += ` hue-rotate(${activeVideoPreset.h}deg)`;
       return base;
     }
 
     function applyPreviewStyle() {
       vPlayer.style.filter = buildVideoFilterCss();
-      const rot = parseInt(vRotate.value, 10) || 0;
-      const sx = vFlipH.checked ? -1 : 1;
-      vPlayer.style.transform = `rotate(${rot}deg) scaleX(${sx})`;
+      applyVideoZoom();
       vPlayer.playbackRate = parseFloat(vSpeed.value) || 1;
       vPlayer.volume = Math.min(1, (parseInt(vOrigVol.value, 10) || 0) / 100);
     }
 
-    [vFilter, vRotate, vSpeed, vFlipH, vBright, vContrast, vSat, vVig, vOrigVol, vBgmVol].forEach(el => {
+    [vRotate, vSpeed, vFlipH, vBright, vContrast, vSat, vVig, vOrigVol, vBgmVol].forEach(el => {
       el.addEventListener('input', applyPreviewStyle);
       el.addEventListener('change', applyPreviewStyle);
     });
@@ -1545,6 +1774,7 @@
       vPlayer.src = c.url;
       vStart.value = c.start.toFixed(1);
       vEnd.value = c.end.toFixed(1);
+      vZoom = 1;
       applyPreviewStyle();
       renderClips();
     }
@@ -1764,13 +1994,11 @@
                 const curSecIdx = Math.floor(workerVid.currentTime);
                 const secMeta = (c.secEdits && c.secEdits[curSecIdx]) || null;
 
-                // Apply per-second speed
                 const effSpeed = secMeta && secMeta.speed ? baseSpeed * secMeta.speed : baseSpeed;
                 if (Math.abs(workerVid.playbackRate - effSpeed) > 0.01) {
                   workerVid.playbackRate = Math.min(4, Math.max(0.25, effSpeed));
                 }
 
-                // Skip cut seconds automatically
                 if (secMeta && secMeta.cut) {
                   const nextSec = Math.min(c.end, curSecIdx + 1.02);
                   if (nextSec >= c.end) {
@@ -1911,7 +2139,7 @@
 
         const a = document.createElement('a');
         a.href = url;
-        a.download = `capcut-pro-studio.${ext}`;
+        a.download = `capcut-pro-studio-v8.${ext}`;
         a.click();
         vStatus.textContent = `Xuất video hoàn tất (.${ext})!`;
       } catch (err) {
